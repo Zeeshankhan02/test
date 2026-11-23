@@ -18,7 +18,7 @@ export function AdminDialog({
   return (
     <div className="modal-backdrop" onMouseDown={close}>
       <section
-        className="modal admin-dialog bg-white text-zinc-900 border-zinc-200 dark:bg-zinc-900 dark:text-zinc-100 dark:border-zinc-700"
+        className={`modal admin-dialog bg-white text-zinc-900 border-zinc-200 dark:bg-zinc-900 dark:text-zinc-100 dark:border-zinc-700 ${title.toLowerCase().includes("certificate") ? "certificate-preview-dialog" : ""}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}

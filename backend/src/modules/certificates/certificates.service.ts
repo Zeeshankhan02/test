@@ -241,7 +241,7 @@ export async function getEventCertificateStatus(eventId: string) {
   const certificates = await Certificate.find({ templateId: { $in: templates.map((row) => row._id) } })
     .populate("templateId", "title description certificateType eventId signatureName signatureRole logoUrl signatureImageUrl status")
     .populate("registrationId", "teamName userId")
-    .sort({ issuedAt: -1 })
+    .sort({ createdAt: -1 })
     .lean();
   const attendance = await eligibleParticipationRegistrations(eventId);
   const publishedCompetitions = await Quiz.find({ eventId, round3PublishedAt: { $exists: true } }).select("round3Rankings").lean();
@@ -319,7 +319,7 @@ export async function listUserCertificates(userId: string) {
   })
     .populate("templateId", "title description eventId signatureName signatureRole logoUrl signatureImageUrl certificateType status")
     .populate("eventId", "title startsAt endsAt")
-    .sort({ issuedAt: -1 })
+    .sort({ createdAt: -1 })
     .lean();
   return certificates.filter((certificate) => Boolean(
     certificate.publishedAt ||

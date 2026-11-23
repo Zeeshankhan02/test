@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CalendarDays, ChevronDown, Download, Search } from "lucide-react";
 import { api } from "../../api";
 import { PageHead } from "../../shared/components/ui";
 
 export function ScanLogs() {
+  const [searchParams] = useSearchParams();
   const [scans, setScans] = useState<Awaited<ReturnType<typeof api.scans>>>([]);
   const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => searchParams.get("q") || "");
   const [statusFilter, setStatusFilter] = useState("");
   const [todayOnly, setTodayOnly] = useState(false);
+  useEffect(() => setQuery(searchParams.get("q") || ""), [searchParams]);
   useEffect(() => {
     void api
       .scans()

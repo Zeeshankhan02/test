@@ -119,7 +119,7 @@ export async function getScanSummary(volunteerId: string) {
     ScanLog.countDocuments({ volunteerId, scannedAt: { $gte: startOfDay } }),
     ScanLog.countDocuments({ volunteerId, status: "valid_entry" }),
     ScanLog.find({ volunteerId, status: "valid_entry" })
-      .sort({ scannedAt: -1 })
+      .sort({ createdAt: -1 })
       .limit(5)
       .select("ticketId scannedAt status")
       .lean(),
@@ -176,7 +176,7 @@ export async function getScanSummary(volunteerId: string) {
 
 export async function listVolunteerScans(volunteerId: string) {
   return ScanLog.find({ volunteerId })
-    .sort({ scannedAt: -1 })
+    .sort({ createdAt: -1 })
     .limit(100)
     .select("ticketId volunteerId scannedAt status participantName teamName eventName")
     .lean();

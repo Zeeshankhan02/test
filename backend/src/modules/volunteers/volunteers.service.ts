@@ -6,7 +6,10 @@ import { disconnectUserSockets } from "../../sockets/socket-server.js";
 import { Session, User } from "../models.js";
 
 export async function getVolunteers() {
-  return User.find({ role: "volunteer" }).select("name email active createdAt").lean();
+  return User.find({ role: "volunteer" })
+    .sort({ createdAt: -1 })
+    .select("name email active createdAt")
+    .lean();
 }
 
 export async function addVolunteer(

@@ -2731,7 +2731,12 @@ select:focus-visible {
   border-radius: 14px;
   box-shadow: 0 18px 70px #11152b40;
   overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
   animation: rise 0.18s;
+}
+.modal::-webkit-scrollbar {
+  display: none;
 }
 .modal-head {
   display: flex;

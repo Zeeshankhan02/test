@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { PDFViewer } from "@react-pdf/renderer";
 import { ArrowRight, Eye, Plus } from "lucide-react";
 import { api, useFestDates } from "../../../api";
+import CertificatePdf from "../../../CertificatePdf";
 import type {
   ApiEventCertificateStatus,
   ApiQuiz,
@@ -9,12 +11,11 @@ import type {
 import type { CertificateTemplate, Event, Registration } from "../../../types";
 import { AdminDialog, type Toast } from "../components/AdminShared";
 import { CertificateTemplateList } from "./CertificateTemplateList";
-import { ParticipationCertificate } from "./ParticipationCertificate";
 import { CertificateRecords } from "./CertificateRecords";
 
 export function certificateRecipient(
   registration: Registration,
-  participantName: string,
+  participantName: string
 ) {
   const teamName = registration.teamName?.trim();
   return teamName || participantName;
@@ -71,7 +72,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
       .then(async ([rows, eventRows, quizRows]) => {
         const registrationRows = (
           await Promise.all(
-            eventRows.map((event) => api.eventRegistrations(event.id)),
+            eventRows.map((event) => api.eventRegistrations(event.id))
           )
         ).flat();
         setTemplates(
@@ -88,7 +89,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
             status: row.status,
             createdAt: row.createdAt,
             recipientCount: 0,
-          })),
+          }))
         );
         setAvailableEvents(eventRows);
         setRegistrations(registrationRows.map(toRegistration));
@@ -96,17 +97,15 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
         setRegistrationId(registrationRows[0]?._id || "");
         if (eventRows[0])
           setDraft((current) =>
-            current.eventId
-              ? current
-              : { ...current, eventId: eventRows[0].id },
+            current.eventId ? current : { ...current, eventId: eventRows[0].id }
           );
       })
       .catch((error: unknown) =>
         toast(
           error instanceof Error
             ? error.message
-            : "Could not load certificate data.",
-        ),
+            : "Could not load certificate data."
+        )
       )
       .finally(() => setLoading(false));
   }, []);
@@ -126,7 +125,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
           toast(
             cause instanceof Error
               ? cause.message
-              : "Could not load certificate status.",
+              : "Could not load certificate status."
           );
       });
     return () => {
@@ -135,7 +134,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
   }, [draft.eventId]);
   const event = availableEvents.find((item) => item.id === draft.eventId);
   const eligible = registrations.filter(
-    (item) => item.eventId === draft.eventId && item.status === "confirmed",
+    (item) => item.eventId === draft.eventId && item.status === "confirmed"
   );
   const eventQuizzes = quizzes.filter((quiz) => quiz.eventId === draft.eventId);
   const selectedRegistration =
@@ -172,7 +171,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
       setTemplates((current) =>
         existing
           ? current.map((item) => (item.id === next.id ? next : item))
-          : [next, ...current],
+          : [next, ...current]
       );
       setEditingId(next.id);
       toast("Certificate draft saved");
@@ -204,7 +203,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
     });
     setEditingId(template.id);
     setRegistrationId(
-      registrations.find((item) => item.eventId === template.eventId)?.id || "",
+      registrations.find((item) => item.eventId === template.eventId)?.id || ""
     );
     setErrors([]);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -222,7 +221,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
       row.awardType === (draft.certificateType || "participation") &&
       !row.publishedAt &&
       !row.staleAt &&
-      !row.revokedAt,
+      !row.revokedAt
   ).length;
   const publish = async () => {
     const existing = templates.find((item) => item.id === editingId);
@@ -243,7 +242,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
         setTemplates((current) =>
           current.some((item) => item.id === saved._id)
             ? current.map((item) =>
-                item.id === saved._id ? { ...item, ...draft } : item,
+                item.id === saved._id ? { ...item, ...draft } : item
               )
             : [
                 {
@@ -254,18 +253,18 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
                   recipientCount: 0,
                 },
                 ...current,
-              ],
+              ]
         );
         await api.eventCertificates(draft.eventId).then(setCertificateStatus);
         setPublishConfirm(false);
         toast(
-          `Generated ${generated.total} certificates. Review the records before publishing.`,
+          `Generated ${generated.total} certificates. Review the records before publishing.`
         );
         return;
       }
       if (!editingId)
         throw new Error(
-          "Save this template before publishing generated certificates.",
+          "Save this template before publishing generated certificates."
         );
       const result = await api.publishEventCertificates(draft.eventId, {
         certificateType: draft.certificateType || "participation",
@@ -284,7 +283,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
       setTemplates((current) =>
         existing
           ? current.map((item) => (item.id === templateId ? template : item))
-          : [template, ...current],
+          : [template, ...current]
       );
       setEditingId(templateId);
       setPublishConfirm(false);
@@ -301,7 +300,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
   };
   const update = <K extends keyof CertificateDraft>(
     key: K,
-    value: CertificateDraft[K],
+    value: CertificateDraft[K]
   ) => {
     setDraft((current) => ({ ...current, [key]: value }));
   };
@@ -341,7 +340,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
               onChange={(event) => {
                 update(
                   "certificateType",
-                  event.target.value as "participation" | "winner",
+                  event.target.value as "participation" | "winner"
                 );
                 setWinnerCompetitionId("");
               }}
@@ -414,8 +413,8 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
                 setWinnerCompetitionId("");
                 setRegistrationId(
                   registrations.find(
-                    (item) => item.eventId === event.target.value,
-                  )?.id || "",
+                    (item) => item.eventId === event.target.value
+                  )?.id || ""
                 );
               }}
             >
@@ -460,7 +459,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
                   <option key={registration.id} value={registration.id}>
                     {certificateRecipient(
                       registration,
-                      registration.members[0] || registration.userId,
+                      registration.members[0] || registration.userId
                     )}{" "}
                     · {registration.teamName ? "Team" : "Solo"}
                   </option>
@@ -508,22 +507,29 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
             <span className="section-kicker">LIVE PREVIEW</span>
             <span>{event?.title}</span>
           </div>
-          <ParticipationCertificate
-            recipientName={
-              selectedRegistration
-                ? certificateRecipient(
-                    selectedRegistration,
-                    selectedRegistration.members[0] ||
-                      selectedRegistration.userId,
-                  )
-                : "No eligible participant"
-            }
-            eventName={event?.title || "Event name"}
-            title={draft.title}
-            description={draft.description}
-            signatureName={draft.signatureName}
-            signatureRole={draft.signatureRole}
-          />
+          <div className="certificate-pdf-preview certificate-live-pdf-preview">
+            <PDFViewer style={{ width: "100%", height: "clamp(260px, 38vw, 440px)" }}>
+              <CertificatePdf
+                certificate={{
+                  recipientName: selectedRegistration
+                    ? certificateRecipient(selectedRegistration, selectedRegistration.members[0] || selectedRegistration.userId)
+                    : "Participant Name",
+                  certificateId: "PREVIEW",
+                  title: draft.title,
+                  description: draft.description,
+                  signatureName: draft.signatureName,
+                  signatureRole: draft.signatureRole,
+                  logoUrl: draft.logoUrl,
+                  signatureImageUrl: draft.signatureImageUrl,
+                  ...(draft.certificateType === "winner" ? { rank: 1 } : {}),
+                }}
+                eventName={event?.title || "Event name"}
+                eventDate={event?.endsAt}
+                festName={festDates?.title || "YUKTI"}
+                verificationUrl={`${window.location.origin}/certificate/verify/PREVIEW`}
+              />
+            </PDFViewer>
+          </div>
         </aside>
       </div>
       <CertificateTemplateList
@@ -551,22 +557,28 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
           }
           close={() => setPreview(false)}
         >
-          <ParticipationCertificate
-            recipientName={
-              selectedRegistration
-                ? certificateRecipient(
-                    selectedRegistration,
-                    selectedRegistration.members[0] ||
-                      selectedRegistration.userId,
-                  )
-                : "No eligible participant"
-            }
-            eventName={event?.title || "Event name"}
-            title={draft.title}
-            description={draft.description}
-            signatureName={draft.signatureName}
-            signatureRole={draft.signatureRole}
-          />
+          <div className="certificate-pdf-preview">
+            <PDFViewer style={{ width: "100%", height: "min(68vh, 620px)" }}>
+              <CertificatePdf
+                certificate={{
+                  recipientName: selectedRegistration
+                    ? certificateRecipient(selectedRegistration, selectedRegistration.members[0] || selectedRegistration.userId)
+                    : "Participant Name",
+                  certificateId: "PREVIEW",
+                  title: draft.title,
+                  description: draft.description,
+                  signatureName: draft.signatureName,
+                  signatureRole: draft.signatureRole,
+                  logoUrl: draft.logoUrl,
+                  signatureImageUrl: draft.signatureImageUrl,
+                }}
+                eventName={event?.title || "Event name"}
+                eventDate={event?.endsAt}
+                festName={festDates?.title || "YUKTI"}
+                verificationUrl={`${window.location.origin}/certificate/verify/PREVIEW`}
+              />
+            </PDFViewer>
+          </div>
           <div className="modal-actions">
             <button
               className="btn btn-outline"
@@ -610,11 +622,13 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
                 <b>
                   {draft.certificateType === "winner"
                     ? eventQuizzes.find(
-                        (quiz) => quiz._id === winnerCompetitionId,
+                        (quiz) => quiz._id === winnerCompetitionId
                       )?.title || "the chosen final results"
-                    : `${certificateStatus?.eligibleParticipants ?? 0} checked-in participants`}
+                    : `${
+                        certificateStatus?.eligibleParticipants ?? 0
+                } checked-in participants`}
                 </b>{" "}
-                from <b>{event?.title}</b>. Review the generated records before
+                for <b>{event?.title}</b>. Review the generated records before
                 publishing.
               </>
             )}

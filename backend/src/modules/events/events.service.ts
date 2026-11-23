@@ -29,7 +29,7 @@ export async function searchEvents(
   };
   const [data, total] = await Promise.all([
     Event.find(filter)
-      .sort({ startsAt: 1 })
+      .sort({ createdAt: -1 })
       .skip((query.page - 1) * query.limit)
       .limit(query.limit)
       .lean(),
@@ -276,5 +276,8 @@ export async function archiveEvent(adminId: string, eventId: string) {
 }
 
 export async function listEventRegistrations(eventId: string) {
-  return Registration.find({ eventId }).populate("userId", "name email").lean();
+  return Registration.find({ eventId })
+    .sort({ createdAt: -1 })
+    .populate("userId", "name email")
+    .lean();
 }

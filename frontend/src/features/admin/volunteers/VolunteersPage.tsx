@@ -141,10 +141,10 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
             <span>ACTIONS</span>
           </div>
           {loading ? (
-            <div className="volunteer-loading">
-              <i />
-              <i />
-              <i />
+            <div className="skeleton-stack" role="status" aria-label="Loading volunteers">
+              <span />
+              <span />
+              <span />
             </div>
           ) : loadError ? (
             <div className="empty-state">

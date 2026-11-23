@@ -90,7 +90,7 @@ export function QuizManager({ toast }: { toast: (s: string) => void }) {
         title="Manage quizzes"
         description="Publish windows, close early, and release results when you're ready."
       />
-      {loading && <p role="status">Loading quizzes…</p>}
+      {loading && <div className="skeleton-stack" role="status" aria-label="Loading quizzes"><span /><span /><span /></div>}
       {error && (
         <p className="auth-error" role="alert">
           {error}

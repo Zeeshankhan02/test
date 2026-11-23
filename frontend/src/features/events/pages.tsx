@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   CalendarDays,
@@ -18,7 +18,8 @@ import { useEvents } from "./useEvents";
 
 export function EventsPage({ toast }: { toast: (s: string) => void }) {
   const [cat, setCat] = useState("All events");
-  const [q, setQ] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const q = searchParams.get("q") || "";
   const { items: events, loading, error, reload } = useEvents();
   const found = events.filter(
     (e) =>
@@ -46,7 +47,7 @@ export function EventsPage({ toast }: { toast: (s: string) => void }) {
           <input
             placeholder="Search events"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => setSearchParams(e.target.value ? { q: e.target.value } : {})}
           />
         </div>
         <div className="filter-row">
@@ -66,7 +67,7 @@ export function EventsPage({ toast }: { toast: (s: string) => void }) {
           <EventCard key={e.id} event={e} />
         ))}
       </div>
-      {loading && <p role="status">Loading published events…</p>}
+      {loading && <div className="skeleton-stack" role="status" aria-label="Loading events"><span /><span /><span /></div>}
       {error && (
         <div role="alert" className="auth-error">
           {error}{" "}
@@ -159,7 +160,7 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
     lastAvailabilityNotice.current = noticeKey;
     toast(registrationClosedReason);
   }, [event?.id, registrationClosedReason, toast]);
-  if (loading) return <p role="status">Loading event…</p>;
+  if (loading) return <div className="skeleton-stack" role="status" aria-label="Loading event"><span /><span /></div>;
   if (error || !event)
     return (
       <Empty

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Archive,
   ArrowRight,
   ImagePlus,
   Plus,
+  Search,
   Settings,
   Trash2,
   X,
@@ -14,6 +16,8 @@ import { Modal, PageHead } from "../../shared/components/ui";
 
 export function AdminEvents({ toast }: { toast: (s: string) => void }) {
   const [list, setList] = useState<Event[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") || "";
   const [modal, setModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -97,8 +101,16 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
           </button>
         }
       />
+      <div className="inline-search">
+        <Search size={17} />
+        <input
+          placeholder="Search events"
+          value={query}
+          onChange={(event) => setSearchParams(event.target.value ? { q: event.target.value } : {})}
+        />
+      </div>
       <div className="admin-list">
-        {list.map((e) => (
+        {list.filter((event) => event.title.toLowerCase().includes(query.toLowerCase())).map((e) => (
           <div className="admin-event-row" key={e.id}>
             <img src={e.image || undefined} />
             <span>

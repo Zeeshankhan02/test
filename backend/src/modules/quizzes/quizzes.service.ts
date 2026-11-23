@@ -328,9 +328,8 @@ export async function announceQuizResults(adminId: string, id: string) {
       "RESULTS_NOT_PUBLISHED",
       "Publish the results before announcing them",
     );
-  const publishedAt = quiz.resultsPublishedAt;
   const title = `Results are out: ${quiz.title}`;
-  const message = `Quiz results were published on ${publishedAt.toLocaleString()}. Open your result and the leaderboard to see where you placed.`;
+  const message = `Quiz results are now available. Open your result and the leaderboard to see your score and ranking.`;
   if (quiz.resultsAnnouncedAt) {
     const { email } = await announceEventToRegistrants(
       String(quiz.eventId),

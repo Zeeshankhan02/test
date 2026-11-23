@@ -324,58 +324,65 @@ export function QuizzesPage({
           className="panel competition-progress"
           aria-label="My quiz competition progress"
         >
-          <h2>Three-round competition</h2>
-          {!competitionProgress.round1Published ? (
-            <p>
-              Round 1:{" "}
-              {competitionProgress.round1Started
-                ? competitionProgress.round1Submitted
-                  ? "Attempt submitted"
-                  : "Attempt in progress"
-                : "Not started"}
-              . Waiting for finalized results.
-            </p>
-          ) : (
-            <p>
-              Round 1: {competitionProgress.round1Score ?? "No submitted score"}{" "}
-              points
-              {competitionProgress.round1Rank
-                ? ` · rank ${competitionProgress.round1Rank}`
-                : ""}
-              .
-            </p>
-          )}
-          {competitionProgress.qualified !== null && (
-            <p>
-              {competitionProgress.qualified
-                ? "Qualified for Round 2."
-                : "Did not qualify for Round 2."}
-            </p>
-          )}
-          {competitionProgress.qualified === null &&
-            competitionProgress.round1Published && (
-              <p>Round 1 qualification is being reviewed.</p>
-            )}
-          {competitionProgress.round2 && (
-            <p>
-              Round 2: rank {competitionProgress.round2.rank}
-              {competitionProgress.round2.score != null
-                ? ` · ${competitionProgress.round2.score} points`
-                : ""}
-              .
-            </p>
-          )}
-          {competitionProgress.round3 && (
-            <p>
-              Final Round 3: rank {competitionProgress.round3.rank}
-              {competitionProgress.round3.score != null
-                ? ` · ${competitionProgress.round3.score} points`
-                : ""}
-              .
-            </p>
-          )}
+          <div className="competition-progress-heading">
+            <span>COMPETITION PROGRESS</span>
+            <h2>Three-round competition</h2>
+          </div>
+          <div className="competition-round-list">
+            <article className="competition-round">
+              <span className="competition-round-number">01</span>
+              <div className="competition-round-copy">
+                <div className="competition-round-title">
+                  <h3>Round 1</h3>
+                  <span className={`competition-round-status ${competitionProgress.round1Published ? "is-complete" : "is-pending"}`}>
+                    {competitionProgress.round1Published ? "Results published" : "Awaiting results"}
+                  </span>
+                </div>
+                <p>{competitionProgress.round1Published
+                  ? `${competitionProgress.round1Score ?? "No submitted score"} points${competitionProgress.round1Rank ? ` · Rank ${competitionProgress.round1Rank}` : ""}`
+                  : competitionProgress.round1Started
+                    ? competitionProgress.round1Submitted ? "Attempt submitted; results are being finalized." : "Attempt in progress."
+                    : "You have not started this round."}</p>
+                {competitionProgress.round1Published && (
+                  <small>{competitionProgress.qualified === null
+                    ? "Qualification is being reviewed."
+                    : competitionProgress.qualified
+                      ? "Qualified for Round 2."
+                      : "Did not qualify for Round 2."}</small>
+                )}
+              </div>
+            </article>
+            <article className="competition-round">
+              <span className="competition-round-number">02</span>
+              <div className="competition-round-copy">
+                <div className="competition-round-title">
+                  <h3>Round 2</h3>
+                  <span className={`competition-round-status ${competitionProgress.round2 ? "is-complete" : "is-pending"}`}>
+                    {competitionProgress.round2 ? "Results published" : competitionProgress.qualified === false ? "Not qualified" : "Awaiting results"}
+                  </span>
+                </div>
+                <p>{competitionProgress.round2
+                  ? `Rank ${competitionProgress.round2.rank}${competitionProgress.round2.score != null ? ` · ${competitionProgress.round2.score} points` : ""}`
+                  : competitionProgress.qualified === false ? "Round 2 is open to Round 1 qualifiers." : "Your Round 2 result will appear here when published."}</p>
+              </div>
+            </article>
+            <article className="competition-round">
+              <span className="competition-round-number">03</span>
+              <div className="competition-round-copy">
+                <div className="competition-round-title">
+                  <h3>Final round</h3>
+                  <span className={`competition-round-status ${competitionProgress.round3 ? "is-complete" : "is-pending"}`}>
+                    {competitionProgress.round3 ? "Results published" : "Awaiting results"}
+                  </span>
+                </div>
+                <p>{competitionProgress.round3
+                  ? `Rank ${competitionProgress.round3.rank}${competitionProgress.round3.score != null ? ` · ${competitionProgress.round3.score} points` : ""}`
+                  : "Your final-round result will appear here when published."}</p>
+              </div>
+            </article>
+          </div>
           {competitionProgress.isWinner && (
-            <p>
+            <p className="competition-winner-note">
               Winner confirmed.{" "}
               {competitionProgress.winnerCertificate ? (
                 <Link to="/student/certificates">

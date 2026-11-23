@@ -36,17 +36,30 @@ export function useFestDates(): ApiFestDates | null {
   return dates;
 }
 
-/** "19 days" / "starts today" countdown from an ISO date string. */
-export function daysUntil(iso: string): string {
+/** Returns the calendar-day distance in the fest's configured timezone. */
+export function daysUntil(iso: string, timezone?: string | null): string {
   const target = new Date(iso);
   const now = new Date();
-  const dayMs = 24 * 60 * 60 * 1000;
-  const diff = Math.floor(
-    (Date.UTC(target.getFullYear(), target.getMonth(), target.getDate()) -
-      Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) /
-      dayMs,
-  );
-  if (diff <= 0) return "starts today";
+  if (!Number.isFinite(target.getTime())) return "—";
+  const dayNumber = (date: Date) => {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en", {
+        timeZone: timezone || undefined,
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+      })
+        .formatToParts(date)
+        .map(({ type, value }) => [type, Number(value)]),
+    );
+    return Date.UTC(parts.year, parts.month - 1, parts.day) / 86_400_000;
+  };
+  const diff = dayNumber(target) - dayNumber(now);
+  if (target.getTime() <= now.getTime())
+    return diff === 0
+      ? "Started today"
+      : `Started ${Math.abs(diff)} ${Math.abs(diff) === 1 ? "day" : "days"} ago`;
+  if (diff === 0) return "Starts today";
   if (diff === 1) return "1 day";
   return `${diff} days`;
 }

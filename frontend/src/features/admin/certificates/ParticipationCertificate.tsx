@@ -6,14 +6,18 @@ export function ParticipationCertificate({
   title,
   description,
   signatureName,
+  logo,
   signatureRole,
+  signatureImageUrl,
 }: {
   recipientName: string;
   eventName: string;
   title: string;
   description: string;
+  logo: string;
   signatureName: string;
   signatureRole: string;
+  signatureImageUrl?: string;
 }) {
   const festDates = useFestDates();
   const schedule = festDateLabel(festDates);
@@ -21,7 +25,9 @@ export function ParticipationCertificate({
   return (
     <article className="participation-certificate bg-white text-zinc-900 border-zinc-300">
       <div className="certificate-inner">
-        <span className="certificate-mark">Y</span>
+        {(logo.trim() && <img src={logo} height={158} width={158} />) || (
+          <span className="certificate-mark">Y</span>
+        )}
         <small>
           {festDates?.title || "YUKTI"}
           {schedule ? ` · ${schedule}` : " · Dates coming soon"}
@@ -36,6 +42,7 @@ export function ParticipationCertificate({
         </p>
         <span className="certificate-event">{eventName}</span>
         <div className="certificate-signature">
+          {signatureImageUrl && <img src={signatureImageUrl} alt="Signature" />}
           <b>{signatureName || "Fest Coordinator"}</b>
           <span>{signatureRole || "Fest Coordinator"}</span>
         </div>

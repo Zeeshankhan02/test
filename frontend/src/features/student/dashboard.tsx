@@ -49,6 +49,12 @@ export function StudentDashboard({
     detail: string;
   } | null>(null);
   const [quizRankLoading, setQuizRankLoading] = useState(true);
+  const festStarted = Boolean(
+    festDates?.startsAt && new Date(festDates.startsAt).getTime() <= Date.now()
+  );
+  const festEnded = Boolean(
+    festDates?.endsAt && new Date(festDates.endsAt).getTime() <= Date.now()
+  );
   useEffect(() => {
     void api
       .registrations()
@@ -57,8 +63,8 @@ export function StudentDashboard({
         setRegistrationError(
           cause instanceof Error
             ? cause.message
-            : "Could not load registrations.",
-        ),
+            : "Could not load registrations."
+        )
       );
   }, []);
   useEffect(() => {
@@ -68,7 +74,7 @@ export function StudentDashboard({
       quizzes.map(async (quiz) => ({
         quiz,
         board: await api.competitionLeaderboards(quiz._id),
-      })),
+      }))
     ).then((results) => {
       if (disposed) return;
       const rounds = ["final", "round2", "round1"] as const;
@@ -80,7 +86,7 @@ export function StudentDashboard({
           .map((round) => ({
             round,
             row: board[round].rankings.find(
-              (entry) => entry.userId === user.id,
+              (entry) => entry.userId === user.id
             ),
           }))
           .find((entry) => entry.row);
@@ -89,8 +95,8 @@ export function StudentDashboard({
             publishedRank.round === "round1"
               ? "Round 1"
               : publishedRank.round === "round2"
-                ? "Round 2"
-                : "Final";
+              ? "Round 2"
+              : "Final";
           setQuizRank({
             rank: publishedRank.row.rank,
             detail: `${roundLabel} · ${quiz.title}`,
@@ -124,7 +130,7 @@ export function StudentDashboard({
   const shown = useMemo(
     () =>
       events.filter((e) => filter === "All events" || e.category === filter),
-    [events, filter],
+    [events, filter]
   );
   return (
     <>
@@ -140,7 +146,9 @@ export function StudentDashboard({
           </h1>
           <p>
             {festDuration
-              ? `${festDuration[0].toUpperCase()}${festDuration.slice(1)} of big ideas, new faces and moments that stay with you.`
+              ? `${festDuration[0].toUpperCase()}${festDuration.slice(
+                  1
+                )} of big ideas, new faces and moments that stay with you.`
               : "Big ideas, new faces and moments that stay with you. Fest dates coming soon."}
             Your fest starts here.
           </p>
@@ -159,7 +167,7 @@ export function StudentDashboard({
             </span>
             <span className="meta-divider" />
             <span>
-              <Users size={15} /> 2,400+ joining
+              <Users size={15} /> 400+ joining
             </span>
           </div>
         </div>
@@ -200,17 +208,21 @@ export function StudentDashboard({
           tone="lavender"
         />
         <Stat
-          label="Fest starts in"
-          value={festDates?.startsAt ? daysUntil(festDates.startsAt) : "—"}
-          detail={
-            festDates?.startsAt
-              ? new Date(festDates.startsAt).toLocaleDateString(undefined, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                })
-              : "Dates coming soon"
+          label={
+            festEnded
+              ? "Fest ended"
+              : festStarted
+              ? "Fest is underway"
+              : "Fest starts in"
           }
+          value={
+            festEnded
+              ? "Ended"
+              : festDates?.startsAt
+              ? daysUntil(festDates.startsAt, festDates.timezone)
+              : "—"
+          }
+          detail={festDateLabel(festDates) ?? "Dates coming soon"}
           icon={<Clock3 size={18} />}
           tone="peach"
         />
@@ -220,7 +232,7 @@ export function StudentDashboard({
           detail={
             quizRankLoading
               ? "Checking published results"
-              : (quizRank?.detail ?? "No published ranking yet")
+              : quizRank?.detail ?? "No published ranking yet"
           }
           icon={<Trophy size={18} />}
           tone="mint"
@@ -268,7 +280,17 @@ export function StudentDashboard({
             <EventCard key={event.id} event={event} />
           ))}
         </div>
-        {loading && <p role="status">Loading published events…</p>}
+        {loading && (
+          <div
+            className="skeleton-stack skeleton-event-grid"
+            role="status"
+            aria-label="Loading published events"
+          >
+            <span />
+            <span />
+            <span />
+          </div>
+        )}
         {error && (
           <p className="auth-error" role="alert">
             {error}

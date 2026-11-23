@@ -4,7 +4,11 @@ import { api } from "../../api";
 import type { Notice } from "../../types";
 import { Empty, PageHead } from "../../shared/components/ui";
 
-export function NotificationCenter() {
+export function NotificationCenter({
+  onUnreadChange,
+}: {
+  onUnreadChange: (hasUnread: boolean) => void;
+}) {
   const [items, setItems] = useState<Notice[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -36,6 +40,7 @@ export function NotificationCenter() {
     };
   }, []);
   const unread = items.filter((n) => !n.isRead).length;
+  useEffect(() => onUnreadChange(unread > 0), [onUnreadChange, unread]);
   const markRead = async (id: string) => {
     try {
       await api.markNoticeRead(id);

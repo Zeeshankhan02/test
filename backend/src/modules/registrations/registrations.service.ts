@@ -319,6 +319,7 @@ export async function cancelParticipantRegistration(
 
 export async function getParticipantRegistrations(userId: string) {
   return Registration.find({ $or: [{ userId }, { memberIds: userId }] })
+    .sort({ createdAt: -1 })
     .populate("userId", "name email")
     .lean();
 }

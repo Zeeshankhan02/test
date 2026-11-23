@@ -12,6 +12,7 @@ import {
   Bell,
   CalendarDays,
   Check,
+  CircleX,
   ChevronDown,
   CircleHelp,
   Compass,
@@ -26,6 +27,7 @@ import {
   ShieldCheck,
   Sparkles,
   Ticket,
+  TriangleAlert,
   Trophy,
   Users,
   X,
@@ -99,10 +101,30 @@ const navByRole: Record<
 
 function App() {
   const { user, ready, login, logout } = useAuth();
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{
+    message: string;
+    type: "success" | "warning" | "error";
+  } | null>(null);
   const toast = (message: string) => {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 2600);
+    const emailDelivery = message.match(
+      /email sent to\s+(\d+)(?:,\s*failed for\s+(\d+))?/i,
+    );
+    const type = emailDelivery
+      ? Number(emailDelivery[2] ?? 0) > 0
+        ? "warning"
+        : "success"
+      :
+      /could not|failed|error|invalid|unable|doesn.t work|not valid|denied|required|missing|expired|unavailable|cannot|can.t|blocked/i.test(
+        message
+      )
+        ? "error"
+        : /pick both|choose|must|before|pending|warning|no eligible|not yet|ended early|already/i.test(
+            message
+          )
+        ? "warning"
+        : "success";
+    setNotice({ message, type });
+    window.setTimeout(() => setNotice(null), 3200);
   };
   return (
     <>
@@ -157,11 +179,20 @@ function App() {
         />
       </Routes>
       {notice && (
-        <div className="toast">
+        <div
+          className={`toast toast-${notice.type}`}
+          role={notice.type === "error" ? "alert" : "status"}
+        >
           <span className="toast-check">
-            <Check size={15} />
+            {notice.type === "error" ? (
+              <CircleX size={15} />
+            ) : notice.type === "warning" ? (
+              <TriangleAlert size={15} />
+            ) : (
+              <Check size={15} />
+            )}
           </span>
-          {notice}
+          {notice.message}
         </div>
       )}
     </>
@@ -207,11 +238,14 @@ function Workspace({
   const location = useLocation();
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [studentQuizzes, setStudentQuizzes] = useState<ApiQuiz[]>([]);
+  const [ticketCount, setTicketCount] = useState<number | null>(null);
+  const [hasUnreadNotifications, setHasUnreadNotifications] = useState(false);
   const [quizAccessLoading, setQuizAccessLoading] = useState(
-    user.role === "student",
+    user.role === "student"
   );
   useEffect(() => {
     if (user.role !== "student") return;
@@ -221,11 +255,29 @@ function Workspace({
       .catch(() => setStudentQuizzes([]))
       .finally(() => setQuizAccessLoading(false));
   }, [user.id, user.role]);
+  useEffect(() => {
+    let disposed = false;
+    void api
+      .notices()
+      .then((notices) => {
+        if (!disposed)
+          setHasUnreadNotifications(notices.some((item) => !item.isRead));
+      })
+      .catch(() => {});
+    return () => { disposed = true; };
+  }, [user.id]);
+  useEffect(() => {
+    if (user.role !== "student") return;
+    void api
+      .myTicketDetails()
+      .then((tickets) => setTicketCount(tickets.length))
+      .catch(() => setTicketCount(null));
+  }, [user.id, user.role]);
   const nav = navByRole[user.role].filter(
     (item) =>
       user.role !== "student" ||
       !["Quizzes", "Leaderboard"].includes(item.label) ||
-      studentQuizzes.length > 0,
+      studentQuizzes.length > 0
   );
   const base = `/${user.role}`;
   const title =
@@ -249,7 +301,6 @@ function Workspace({
             <b>{festName}</b>
             <small>Annual Fest · {festYear}</small>
           </div>
-          <ChevronDown size={15} />
         </div>
         <div className="side-label">WORKSPACE</div>
         <nav className="side-nav">
@@ -267,8 +318,8 @@ function Workspace({
               >
                 <Icon size={18} />
                 {item.label}
-                {item.label === "My tickets" && (
-                  <span className="nav-count">1</span>
+                {item.label === "My tickets" && ticketCount !== null && (
+                  <span className="nav-count">{ticketCount}</span>
                 )}
               </Link>
             );
@@ -276,11 +327,14 @@ function Workspace({
         </nav>
         <div className="side-bottom">
           <div className="side-label">YOUR FEST</div>
-          <button onClick={() => toast("Help center is ready for you")}>
+          <a
+            className="side-help"
+            href="mailto:hello@FestiQO.campus?subject=FestiQO%20help"
+          >
             <CircleHelp size={18} />
             Help center
             <ExternalLink size={13} className="external" />
-          </button>
+          </a>
           <div className="side-user">
             <img src={user.avatar} />
             <span>
@@ -289,11 +343,14 @@ function Workspace({
                 {user.role === "admin"
                   ? "Fest organizer"
                   : user.role === "volunteer"
-                    ? "Volunteer team"
-                    : "Student account"}
+                  ? "Volunteer team"
+                  : "Student account"}
               </small>
             </span>
-            <button aria-label="Sign out" onClick={() => setConfirmLogout(true)}>
+            <button
+              aria-label="Sign out"
+              onClick={() => setConfirmLogout(true)}
+            >
               <LogOut size={16} />
             </button>
           </div>
@@ -334,12 +391,12 @@ function Workspace({
                 navigate(
                   user.role === "admin"
                     ? "/admin/notifications"
-                    : `/${user.role}/notifications`,
+                    : `/${user.role}/notifications`
                 )
               }
             >
               <Bell size={18} />
-              <i />
+              {hasUnreadNotifications && <i />}
             </button>
             <span className="top-divider" />
             <button
@@ -358,9 +415,17 @@ function Workspace({
             <Search size={17} />
             <input
               autoFocus
-              placeholder="Search events, tickets, quizzes…"
+              placeholder={user.role === "volunteer" ? "Search scan history" : "Search events"}
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Escape") setSearchOpen(false);
+                if (e.key === "Enter" && searchQuery.trim()) {
+                  const destination = user.role === "volunteer" ? "logs" : "events";
+                  navigate(`${base}/${destination}?q=${encodeURIComponent(searchQuery.trim())}`);
+                  setSearchOpen(false);
+                  setSearchQuery("");
+                }
               }}
             />
             <kbd>ESC</kbd>
@@ -404,7 +469,14 @@ function Workspace({
                   <QuizBuilder toast={toast} />
                 ) : user.role === "student" ? (
                   quizAccessLoading ? (
-                    <p role="status">Checking quiz access…</p>
+                    <div
+                      className="skeleton-stack"
+                      role="status"
+                      aria-label="Checking quiz access"
+                    >
+                      <span />
+                      <span />
+                    </div>
                   ) : studentQuizzes.length ? (
                     <QuizzesPage toast={toast} quizzes={studentQuizzes} />
                   ) : (
@@ -470,7 +542,7 @@ function Workspace({
                 user.role === "admin" ? (
                   <Announcement toast={toast} />
                 ) : (
-                  <NotificationCenter />
+                  <NotificationCenter onUnreadChange={setHasUnreadNotifications} />
                 )
               }
             />
@@ -492,7 +564,10 @@ function Workspace({
         <Modal title="Log out?" close={() => setConfirmLogout(false)}>
           <p>Are you sure you want to log out?</p>
           <div className="modal-actions">
-            <button className="btn btn-outline" onClick={() => setConfirmLogout(false)}>
+            <button
+              className="btn btn-outline"
+              onClick={() => setConfirmLogout(false)}
+            >
               Cancel
             </button>
             <button className="btn btn-primary" onClick={onLogout}>

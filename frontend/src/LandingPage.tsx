@@ -30,15 +30,17 @@ export default function LandingPage({
   const festLabel = festDateLabel(festDates);
   const festDuration = festDurationLabel(festDates);
   const festName = festDates?.title ?? "YUKTI";
-  const festYear = festDates?.startsAt ? new Date(festDates.startsAt).getFullYear() : null;
+  const festYear = festDates?.startsAt
+    ? new Date(festDates.startsAt).getFullYear()
+    : null;
   useEffect(() => {
     void api
       .events()
       .then(setEvents)
       .catch((error: unknown) =>
         setEventError(
-          error instanceof Error ? error.message : "Could not load events.",
-        ),
+          error instanceof Error ? error.message : "Could not load events."
+        )
       );
   }, []);
   return (
@@ -67,7 +69,9 @@ export default function LandingPage({
             <i /> {festName} · {festLabel ?? "Dates coming soon"}
           </span>
           <h1>
-            {festDuration ? `${festDuration[0].toUpperCase()}${festDuration.slice(1)}.` : "Fest dates coming soon."}
+            {festDuration
+              ? `${festDuration[0].toUpperCase()}${festDuration.slice(1)}.`
+              : "Fest dates coming soon."}
             <br />
             One <em>big feeling.</em>
           </h1>
@@ -98,7 +102,7 @@ export default function LandingPage({
                   .reduce((sum, event) => sum + event.registered, 0)
                   .toLocaleString()}
               </b>{" "}
-              registered spots
+              registered
             </span>
           </div>
         </div>
@@ -113,7 +117,11 @@ export default function LandingPage({
             <CalendarDays size={17} />
             <span>
               <b>{festLabel?.split(",")[0] ?? "Schedule coming soon"}</b>
-              <small>{festDuration ? `${festDuration} on campus` : "Fest dates coming soon"}</small>
+              <small>
+                {festDuration
+                  ? `${festDuration} on campus`
+                  : "Fest dates coming soon"}
+              </small>
             </span>
           </div>
           <div className="landing-fun-card">
@@ -127,9 +135,7 @@ export default function LandingPage({
             <Music2 size={22} />
           </div>
           <span className="landing-stamp">
-            NORTH
-            <br />
-            CAMPUS
+            YUKTI
             <br />
             {festYear ?? "CAMPUS"}
           </span>
@@ -144,7 +150,8 @@ export default function LandingPage({
         </span>
         <i />
         <span>
-          <b>{festDuration?.split(" ")[0] ?? "—"}</b> {festDuration?.endsWith("s") ? "days" : "day"} to make yours
+          <b>{festDuration?.split(" ")[0] ?? "—"}</b>{" "}
+          {festDuration?.endsWith("s") ? "days" : "day"} to make yours
         </span>
         <i />
         <span>
@@ -186,7 +193,7 @@ export default function LandingPage({
                     <CalendarDays size={14} />
                     {new Date(`${event.date}T00:00:00`).toLocaleDateString(
                       "en-US",
-                      { month: "short", day: "numeric" },
+                      { month: "short", day: "numeric" }
                     )}{" "}
                     · {event.time}
                   </span>
@@ -260,7 +267,8 @@ export default function LandingPage({
           Explore the fest <ArrowRight size={17} />
         </Link>
         <span className="landing-final-mark">
-          <Check size={18} /> {festLabel ?? "Dates coming soon"}{festDuration ? ` · ${festDuration}` : ""} · {festName}
+          <Check size={18} /> {festLabel ?? "Dates coming soon"}
+          {festDuration ? ` · ${festDuration}` : ""} · {festName}
         </span>
       </section>
       <footer className="landing-footer">
@@ -271,7 +279,9 @@ export default function LandingPage({
           FestiQO
         </Link>
         <small>Made for the moments that bring us together.</small>
-        <span>© {festYear ?? new Date().getFullYear()} {festName} Fest</span>
+        <span>
+          © {festYear ?? new Date().getFullYear()} {festName} Fest
+        </span>
       </footer>
     </main>
   );

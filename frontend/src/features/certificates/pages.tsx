@@ -36,8 +36,8 @@ export function PublicCertificateVerification() {
       .finally(() => setLoading(false));
   }, [routeId]);
   return (
-    <main className="auth-page">
-      <section className="auth-card">
+    <main className="auth-page certificate-verification-page">
+      <section className="auth-card certificate-verification-card">
         <div className="eyebrow">CERTIFICATE REGISTRY</div>
         <h1>Verify a certificate</h1>
         <form
@@ -66,7 +66,7 @@ export function PublicCertificateVerification() {
           </p>
         )}
         {result && (
-          <section role="status">
+          <section role="status" className={`certificate-verification-result ${result.valid ? "is-valid" : "is-invalid"}`}>
             <h2>
               {result.valid
                 ? "Valid certificate"
@@ -126,7 +126,7 @@ export function StudentCertificates({ festName }: { festName: string }) {
     );
   }
   if (!certificates) {
-    return <p role="status">Loading certificates…</p>;
+    return <div className="skeleton-stack" role="status" aria-label="Loading certificates"><span /><span /><span /></div>;
   }
   if (!certificates.length) {
     return (
@@ -224,7 +224,8 @@ export function StudentCertificates({ festName }: { festName: string }) {
           }
           close={() => setViewing(null)}
         >
-          <PDFViewer style={{ width: "min(80vw, 900px)", height: "70vh" }}>
+          <div className="certificate-pdf-preview">
+          <PDFViewer style={{ width: "100%", height: "min(70vh, 720px)" }}>
             <CertificatePdf
               certificate={{
                 ...viewing,
@@ -246,6 +247,7 @@ export function StudentCertificates({ festName }: { festName: string }) {
               verificationUrl={`${window.location.origin}/certificate/verify/${viewing.certificateId}`}
             />
           </PDFViewer>
+          </div>
         </Modal>
       )}
     </div>

@@ -152,9 +152,7 @@ export function LeaderboardPage() {
           </p>
         )}
         {loading && (
-          <p className="leaderboard-pending" role="status">
-            Loading leaderboard…
-          </p>
+          <div className="skeleton-stack" role="status" aria-label="Loading leaderboard"><span /><span /><span /></div>
         )}
         {!loading && !quizzes.length && (
           <p className="leaderboard-pending">

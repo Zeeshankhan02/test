@@ -35,10 +35,10 @@ export function CertificateTemplateList({
         </span>
       </div>
       {loading ? (
-        <div className="volunteer-loading">
-          <i />
-          <i />
-          <i />
+        <div className="skeleton-stack" role="status" aria-label="Loading certificate templates">
+          <span />
+          <span />
+          <span />
         </div>
       ) : templates.length === 0 ? (
         <EmptyState
