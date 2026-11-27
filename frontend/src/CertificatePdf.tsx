@@ -136,7 +136,7 @@ export default function CertificatePdf({
                 {certificate.signatureImageUrl && (
                   <Image
                     src={certificate.signatureImageUrl}
-                    style={{ width: 100, height: 36, objectFit: "contain" }}
+                    style={{ width: 140, height: 50, objectFit: "contain" }}
                   />
                 )}
                 <Text style={styles.signature}>
