@@ -5,6 +5,7 @@ import {
   CirclePlay,
   Compass,
   Music2,
+  MapPin,
   ScanLine,
   Sparkles,
   Ticket,
@@ -197,6 +198,10 @@ export default function LandingPage({
                   <span>
                     <Users size={14} />
                     {event.registered} joining
+                  </span>
+                  <span title={event.venue}>
+                    <MapPin size={14} />
+                    {event.venue}
                   </span>
                 </div>
               </div>
