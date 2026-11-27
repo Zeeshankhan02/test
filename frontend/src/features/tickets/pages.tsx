@@ -222,6 +222,18 @@ export function TicketsPage({ toast }: { toast: (s: string) => void }) {
             ticket.status === "active" && event?.status !== "cancelled";
           return (
             <div className="ticket-layout" key={ticket._id}>
+              <div className="ticket-help">
+                <ShieldCheck size={17} />
+                <span>
+                  <b>
+                    {ticketMessage
+                      ? "Ticket information"
+                      : "Keep your ticket close."}
+                  </b>{" "}
+                  {ticketMessage ||
+                    "This QR code is unique to you and can only be scanned once at entry."}
+                </span>
+              </div>
               <div className="ticket-card">
                 <div className="ticket-main">
                   <div className="ticket-head">
@@ -351,18 +363,6 @@ export function TicketsPage({ toast }: { toast: (s: string) => void }) {
                   </button>
                 </div>
               )}
-              <div className="ticket-help">
-                <ShieldCheck size={17} />
-                <span>
-                  <b>
-                    {ticketMessage
-                      ? "Ticket information"
-                      : "Keep your ticket close."}
-                  </b>{" "}
-                  {ticketMessage ||
-                    "This QR code is unique to you and can only be scanned once at entry."}
-                </span>
-              </div>
             </div>
           );
         })
