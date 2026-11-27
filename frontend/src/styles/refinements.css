@@ -332,6 +332,8 @@
   gap: 17px;
 }
 .landing-event {
+  display: flex;
+  flex-direction: column;
   background: #fff;
   border-radius: 9px;
   overflow: hidden;
@@ -376,6 +378,9 @@
   font: 700 29px Manrope;
 }
 .landing-event-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: 17px;
 }
 .landing-event-content h3 {
@@ -393,6 +398,7 @@
   line-height: 1.55;
 }
 .landing-event-content > div {
+  margin-top: auto;
   border-top: 1px solid #eeede9;
   padding-top: 12px;
   display: flex;
