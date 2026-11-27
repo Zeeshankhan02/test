@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, Download, Flame, Search, Users } from "lucide-react";
 import { api, formatDate, type ApiRegistration } from "../../api";
 import type { Event } from "../../types";
@@ -14,6 +14,7 @@ export function Participants() {
   const [eventId, setEventId] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [rowsLoading, setRowsLoading] = useState(true);
   useEffect(() => {
     void Promise.all([api.events(), api.dashboard()])
       .then(([items, stats]) => {
@@ -28,7 +29,9 @@ export function Participants() {
         ),
       );
   }, []);
-  useEffect(() => {
+  const loadRows = useCallback(() => {
+    setRowsLoading(true);
+    setError("");
     void api
       .participants({ eventId, status, limit: 100 })
       .then(setRows)
@@ -38,8 +41,10 @@ export function Participants() {
             ? cause.message
             : "Could not load participants.",
         ),
-      );
+      )
+      .finally(() => setRowsLoading(false));
   }, [eventId, status]);
+  useEffect(loadRows, [loadRows]);
   const visible = rows.filter((row) => {
     const person =
       typeof row.userId === "string"
@@ -155,7 +160,11 @@ export function Participants() {
             <span>REGISTERED</span>
             <span>STATUS</span>
           </div>
-          {visible.map((row) => {
+          {rowsLoading ? Array.from({ length: 4 }, (_, index) => (
+            <div className="participant-row skeleton-participant-row" key={index} aria-hidden="true">
+              <span /><span /><span /><span />
+            </div>
+          )) : visible.map((row) => {
             const person =
               typeof row.userId === "string"
                 ? { name: row.userId, email: "" }
@@ -188,10 +197,10 @@ export function Participants() {
           })}
           {error && (
             <p className="auth-error" role="alert">
-              {error}
+              {error} <button className="btn btn-outline" onClick={loadRows}>Retry</button>
             </p>
           )}
-          {!error && !visible.length && (
+          {!rowsLoading && !error && !visible.length && (
             <p>No participants match these filters.</p>
           )}
         </div>

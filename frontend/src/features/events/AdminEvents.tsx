@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Archive,
@@ -40,6 +40,8 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [eventsError, setEventsError] = useState("");
   const resetImageState = (preview = "", publicId = "") => {
     setImagePreview(preview);
     setImagePublicId(publicId);
@@ -66,16 +68,20 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
     setImagePublicId("");
     setRemoveImageRequested(false);
   };
-  useEffect(() => {
+  const loadEvents = useCallback(() => {
+    setEventsLoading(true);
+    setEventsError("");
     void api
       .events()
       .then(setList)
       .catch((cause: unknown) =>
-        setError(
+        setEventsError(
           cause instanceof Error ? cause.message : "Could not load events."
         )
-      );
+      )
+      .finally(() => setEventsLoading(false));
   }, []);
+  useEffect(loadEvents, [loadEvents]);
   return (
     <>
       <PageHead
@@ -111,7 +117,15 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
         />
       </div>
       <div className="admin-list">
-        {list
+        {eventsLoading ? (
+          <div className="skeleton-stack" role="status" aria-label="Loading events">
+            <span /><span /><span />
+          </div>
+        ) : eventsError ? (
+          <p className="auth-error" role="alert">
+            {eventsError} <button className="btn btn-outline" onClick={loadEvents}>Retry</button>
+          </p>
+        ) : list
           .filter((event) =>
             event.title.toLowerCase().includes(query.toLowerCase())
           )
@@ -237,6 +251,9 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
               )}
             </div>
           ))}
+        {!eventsLoading && !eventsError && !list.some((event) =>
+          event.title.toLowerCase().includes(query.toLowerCase())
+        ) && <p>No events match this search.</p>}
       </div>
       {error && (
         <p className="auth-error" role="alert">
