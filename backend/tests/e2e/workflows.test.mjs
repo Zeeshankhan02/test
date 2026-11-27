@@ -228,11 +228,12 @@ try {
     "duplicate",
     "valid_entry",
   ]);
-  assert.equal(
-    (await call("/volunteers/me/summary", { actor: accounts.volunteer })).result.data
-      .totalCheckIns,
-    1,
-  );
+  const scanSummary = (
+    await call("/volunteers/me/summary", { actor: accounts.volunteer })
+  ).result.data;
+  assert.equal(scanSummary.totalCheckIns, 1);
+  assert.equal(scanSummary.totalSuccessfulCheckIns, 1);
+  assert.equal(scanSummary.totalEligibleParticipants, 1);
   const cancelledEvent = await call(`/events/${eventId}/cancel`, {
     method: "POST",
     actor: accounts.admin,

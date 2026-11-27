@@ -35,6 +35,8 @@ export const scansApi = {
       todayCheckIns: number;
       todayScans: number;
       totalCheckIns: number;
+      totalSuccessfulCheckIns: number;
+      totalEligibleParticipants: number;
       recent: {
         id: string;
         scannedAt: string;

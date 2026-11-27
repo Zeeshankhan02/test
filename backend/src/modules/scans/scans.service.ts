@@ -110,7 +110,7 @@ export async function checkInTicket(volunteerId: string, credential: string) {
 export async function getScanSummary(volunteerId: string) {
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
-  const [todayCheckIns, todayScans, totalCheckIns, logs] = await Promise.all([
+  const [todayCheckIns, todayScans, totalCheckIns, totalSuccessfulCheckIns, totalEligibleParticipants, logs] = await Promise.all([
     ScanLog.countDocuments({
       volunteerId,
       status: "valid_entry",
@@ -118,6 +118,8 @@ export async function getScanSummary(volunteerId: string) {
     }),
     ScanLog.countDocuments({ volunteerId, scannedAt: { $gte: startOfDay } }),
     ScanLog.countDocuments({ volunteerId, status: "valid_entry" }),
+    Ticket.countDocuments({ status: "checked_in" }),
+    Ticket.countDocuments({ status: { $in: ["active", "checked_in"] } }),
     ScanLog.find({ volunteerId, status: "valid_entry" })
       .sort({ createdAt: -1 })
       .limit(5)
@@ -154,6 +156,8 @@ export async function getScanSummary(volunteerId: string) {
     todayCheckIns,
     todayScans,
     totalCheckIns,
+    totalSuccessfulCheckIns,
+    totalEligibleParticipants,
     recent: logs.map((log) => {
       const registration = log.ticketId
         ? registrationById.get(ticketRegistration.get(String(log.ticketId)) || "")

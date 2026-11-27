@@ -13,7 +13,10 @@ import type { TicketScanStatus } from "../../ticketValidation";
 import { PageHead } from "../../shared/components/ui";
 
 export function ScannerPage({ toast }: { toast: (s: string) => void }) {
-  const [todayCheckIns, setTodayCheckIns] = useState<number | null>(null);
+  const [scanProgress, setScanProgress] = useState<{
+    successful: number;
+    eligible: number;
+  } | null>(null);
   const [scanning, setScanning] = useState(false);
   const [checking, setChecking] = useState(false);
   const [cameraError, setCameraError] = useState("");
@@ -25,7 +28,12 @@ export function ScannerPage({ toast }: { toast: (s: string) => void }) {
   useEffect(() => {
     void api
       .volunteerSummary()
-      .then((summary) => setTodayCheckIns(summary.todayCheckIns))
+      .then((summary) =>
+        setScanProgress({
+          successful: summary.totalSuccessfulCheckIns,
+          eligible: summary.totalEligibleParticipants,
+        }),
+      )
       .catch((cause: unknown) =>
         setCameraError(
           cause instanceof Error ? cause.message : "Could not load scan count.",
@@ -48,7 +56,12 @@ export function ScannerPage({ toast }: { toast: (s: string) => void }) {
       if (status === "valid")
         void api
           .volunteerSummary()
-          .then((summary) => setTodayCheckIns(summary.todayCheckIns))
+          .then((summary) =>
+            setScanProgress({
+              successful: summary.totalSuccessfulCheckIns,
+              eligible: summary.totalEligibleParticipants,
+            }),
+          )
           .catch((cause: unknown) =>
             setCameraError(
               cause instanceof Error
@@ -72,6 +85,9 @@ export function ScannerPage({ toast }: { toast: (s: string) => void }) {
       setChecking(false);
     }
   };
+  const progressPercent = scanProgress?.eligible
+    ? Math.min(100, Math.round((scanProgress.successful / scanProgress.eligible) * 100))
+    : 0;
   useEffect(() => {
     if (!scanning) return;
     setCameraError("");
@@ -234,11 +250,21 @@ export function ScannerPage({ toast }: { toast: (s: string) => void }) {
             </div>
           )}
           <div className="scan-counter">
-            <span>TODAY</span>
-            <b>{todayCheckIns ?? "—"}</b>
-            <small>successful check-ins</small>
-            <i>
-              <em />
+            <span>FEST ENTRY PROGRESS</span>
+            <b>
+              {scanProgress
+                ? `${scanProgress.successful} / ${scanProgress.eligible}`
+                : "—"}
+            </b>
+            <small>successful check-ins / eligible tickets</small>
+            <i
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progressPercent}
+              aria-label="Festival entry progress"
+            >
+              <em style={{ width: `${progressPercent}%` }} />
             </i>
           </div>
         </div>
