@@ -73,8 +73,8 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
       .then(setList)
       .catch((cause: unknown) =>
         setError(
-          cause instanceof Error ? cause.message : "Could not load events.",
-        ),
+          cause instanceof Error ? cause.message : "Could not load events."
+        )
       );
   }, []);
   return (
@@ -106,159 +106,165 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
         <input
           placeholder="Search events"
           value={query}
-          onChange={(event) => setSearchParams(event.target.value ? { q: event.target.value } : {})}
+          onChange={(event) =>
+            setSearchParams(event.target.value ? { q: event.target.value } : {})
+          }
         />
       </div>
       <div className="admin-list">
-        {list.filter((event) => event.title.toLowerCase().includes(query.toLowerCase())).map((e) => (
-          <div className="admin-event-row" key={e.id}>
-            <img src={e.image || undefined} />
-            <span>
-              <b>{e.title}</b>
-              <small>
-                {e.category} · {e.date} · {e.venue}
-              </small>
-            </span>
-            <span className="admin-event-count">
-              {e.registered} <small>/ {e.maxParticipants} registered</small>
-            </span>
-            <span className="status-badge">
-              <i /> {e.status.toUpperCase()}
-            </span>
-            <button
-              className="icon-button"
-              aria-label="Edit event"
-              onClick={() => {
-                setError("");
-                void api
-                  .eventRecord(e.id)
-                  .then((record) => {
-                    setEditingId(e.id);
-                    setName(record.title);
-                    setCategory(record.category);
-                    setDescription(record.description);
-                    setVenue(record.venue);
-                    const localDate = (value: string) => {
-                      const date = new Date(value);
-                      date.setMinutes(
-                        date.getMinutes() - date.getTimezoneOffset(),
-                      );
-                      return date.toISOString().slice(0, 16);
-                    };
-                    setStartsAt(localDate(record.startsAt));
-                    setEndsAt(localDate(record.endsAt));
-                    setCapacity(record.capacity);
-                    setParticipationType(
-                      record.participationType || "individual",
-                    );
-                    setTeamMin(record.teamMin ?? 2);
-                    setTeamMax(record.teamMax ?? 5);
-                    setTeamLeaderIncluded(record.teamLeaderIncluded ?? true);
-                    resetImageState(
-                      record.image || "",
-                      record.imagePublicId || "",
-                    );
-                    setModal(true);
-                  })
-                  .catch((cause: unknown) =>
-                    setError(
-                      cause instanceof Error
-                        ? cause.message
-                        : "Could not load event.",
-                    ),
-                  );
-              }}
-            >
-              <Settings size={16} />
-            </button>
-            {!["cancelled", "archived", "ended"].includes(e.status) && (
+        {list
+          .filter((event) =>
+            event.title.toLowerCase().includes(query.toLowerCase())
+          )
+          .map((e) => (
+            <div className="admin-event-row" key={e.id}>
+              <img src={e.image || undefined} />
+              <span>
+                <b>{e.title}</b>
+                <small>
+                  {e.category} · {e.date} · {e.venue}
+                </small>
+              </span>
+              <span className="admin-event-count">
+                {e.registered} <small>/ {e.maxParticipants} registered</small>
+              </span>
+              <span className="status-badge">
+                <i /> {e.status.toUpperCase()}
+              </span>
               <button
                 className="icon-button"
-                aria-label="Cancel event"
-                onClick={() =>
-                  void api
-                    .cancelEvent(e.id)
-                    .then((event) => {
-                      setList((current) =>
-                        current.map((item) =>
-                          item.id === event.id ? event : item,
-                        ),
-                      );
-                      toast("Event cancelled");
-                    })
-                    .catch((cause: unknown) =>
-                      setError(
-                        cause instanceof Error
-                          ? cause.message
-                          : "Could not cancel event.",
-                      ),
-                    )
-                }
-              >
-                <X size={16} />
-              </button>
-            )}
-            {["cancelled", "ended"].includes(e.status) && (
-              <button
-                className="icon-button"
-                aria-label="Archive event"
-                onClick={() =>
-                  void api
-                    .archiveEvent(e.id)
-                    .then((event) => {
-                      setList((current) =>
-                        current.map((item) =>
-                          item.id === event.id ? event : item,
-                        ),
-                      );
-                      toast("Event archived");
-                    })
-                    .catch((cause: unknown) =>
-                      setError(
-                        cause instanceof Error
-                          ? cause.message
-                          : "Could not archive event.",
-                      ),
-                    )
-                }
-              >
-                <Archive size={16} />
-              </button>
-            )}
-            {!["archived", "ended"].includes(e.status) && (
-              <button
-                className="icon-button"
-                aria-label="Delete event"
-                title="Delete event (removes its Cloudinary image too)"
+                aria-label="Edit event"
                 onClick={() => {
-                  if (
-                    !window.confirm(
-                      `Delete “${e.title}”? Its image will also be removed from Cloudinary.`,
-                    )
-                  )
-                    return;
+                  setError("");
                   void api
-                    .deleteEvent(e.id)
-                    .then(() => {
-                      setList((current) =>
-                        current.filter((item) => item.id !== e.id),
+                    .eventRecord(e.id)
+                    .then((record) => {
+                      setEditingId(e.id);
+                      setName(record.title);
+                      setCategory(record.category);
+                      setDescription(record.description);
+                      setVenue(record.venue);
+                      const localDate = (value: string) => {
+                        const date = new Date(value);
+                        date.setMinutes(
+                          date.getMinutes() - date.getTimezoneOffset()
+                        );
+                        return date.toISOString().slice(0, 16);
+                      };
+                      setStartsAt(localDate(record.startsAt));
+                      setEndsAt(localDate(record.endsAt));
+                      setCapacity(record.capacity);
+                      setParticipationType(
+                        record.participationType || "individual"
                       );
-                      toast("Event deleted");
+                      setTeamMin(record.teamMin ?? 2);
+                      setTeamMax(record.teamMax ?? 5);
+                      setTeamLeaderIncluded(record.teamLeaderIncluded ?? true);
+                      resetImageState(
+                        record.image || "",
+                        record.imagePublicId || ""
+                      );
+                      setModal(true);
                     })
                     .catch((cause: unknown) =>
                       setError(
                         cause instanceof Error
                           ? cause.message
-                          : "Could not delete event.",
-                      ),
+                          : "Could not load event."
+                      )
                     );
                 }}
               >
-                <Trash2 size={16} />
+                <Settings size={16} />
               </button>
-            )}
-          </div>
-        ))}
+              {!["cancelled", "archived", "ended"].includes(e.status) && (
+                <button
+                  className="icon-button"
+                  aria-label="Cancel event"
+                  onClick={() =>
+                    void api
+                      .cancelEvent(e.id)
+                      .then((event) => {
+                        setList((current) =>
+                          current.map((item) =>
+                            item.id === event.id ? event : item
+                          )
+                        );
+                        toast("Event cancelled");
+                      })
+                      .catch((cause: unknown) =>
+                        setError(
+                          cause instanceof Error
+                            ? cause.message
+                            : "Could not cancel event."
+                        )
+                      )
+                  }
+                >
+                  <X size={16} />
+                </button>
+              )}
+              {["cancelled", "ended"].includes(e.status) && (
+                <button
+                  className="icon-button"
+                  aria-label="Archive event"
+                  onClick={() =>
+                    void api
+                      .archiveEvent(e.id)
+                      .then((event) => {
+                        setList((current) =>
+                          current.map((item) =>
+                            item.id === event.id ? event : item
+                          )
+                        );
+                        toast("Event archived");
+                      })
+                      .catch((cause: unknown) =>
+                        setError(
+                          cause instanceof Error
+                            ? cause.message
+                            : "Could not archive event."
+                        )
+                      )
+                  }
+                >
+                  <Archive size={16} />
+                </button>
+              )}
+              {!["archived", "ended"].includes(e.status) && (
+                <button
+                  className="icon-button"
+                  aria-label="Delete event"
+                  title="Delete event (removes its Cloudinary image too)"
+                  onClick={() => {
+                    if (
+                      !window.confirm(
+                        `Delete “${e.title}”? Its image will also be removed from Cloudinary.`
+                      )
+                    )
+                      return;
+                    void api
+                      .deleteEvent(e.id)
+                      .then(() => {
+                        setList((current) =>
+                          current.filter((item) => item.id !== e.id)
+                        );
+                        toast("Event deleted");
+                      })
+                      .catch((cause: unknown) =>
+                        setError(
+                          cause instanceof Error
+                            ? cause.message
+                            : "Could not delete event."
+                        )
+                      );
+                  }}
+                >
+                  <Trash2 size={16} />
+                </button>
+              )}
+            </div>
+          ))}
       </div>
       {error && (
         <p className="auth-error" role="alert">
@@ -352,6 +358,8 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
               <option>Technical</option>
               <option>Music</option>
               <option>Creative</option>
+              <option>Culture</option>
+              <option>Gaming</option>
             </select>
           </label>
           <label>
@@ -405,7 +413,7 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
               value={participationType}
               onChange={(e) =>
                 setParticipationType(
-                  e.target.value as EventDraft["participationType"],
+                  e.target.value as EventDraft["participationType"]
                 )
               }
             >
@@ -531,9 +539,9 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
                     setList((current) =>
                       editingId
                         ? current.map((event) =>
-                            event.id === saved.id ? saved : event,
+                            event.id === saved.id ? saved : event
                           )
-                        : [saved, ...current],
+                        : [saved, ...current]
                     );
                     setModal(false);
                     setEditingId(null);
@@ -549,8 +557,8 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
                     setError(
                       cause instanceof Error
                         ? cause.message
-                        : "Could not create event.",
-                    ),
+                        : "Could not create event."
+                    )
                   )
                   .finally(() => setSaving(false));
               }}

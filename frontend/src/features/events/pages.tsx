@@ -24,7 +24,7 @@ export function EventsPage({ toast }: { toast: (s: string) => void }) {
   const found = events.filter(
     (e) =>
       (cat === "All events" || e.category === cat) &&
-      e.title.toLowerCase().includes(q.toLowerCase()),
+      e.title.toLowerCase().includes(q.toLowerCase())
   );
   return (
     <>
@@ -47,11 +47,20 @@ export function EventsPage({ toast }: { toast: (s: string) => void }) {
           <input
             placeholder="Search events"
             value={q}
-            onChange={(e) => setSearchParams(e.target.value ? { q: e.target.value } : {})}
+            onChange={(e) =>
+              setSearchParams(e.target.value ? { q: e.target.value } : {})
+            }
           />
         </div>
         <div className="filter-row">
-          {["All events", "Technical", "Music", "Creative"].map((c) => (
+          {[
+            "All events",
+            "Technical",
+            "Music",
+            "Creative",
+            "Cultural",
+            "Gaming",
+          ].map((c) => (
             <button
               key={c}
               onClick={() => setCat(c)}
@@ -67,7 +76,17 @@ export function EventsPage({ toast }: { toast: (s: string) => void }) {
           <EventCard key={e.id} event={e} />
         ))}
       </div>
-      {loading && <div className="skeleton-stack" role="status" aria-label="Loading events"><span /><span /><span /></div>}
+      {loading && (
+        <div
+          className="skeleton-stack"
+          role="status"
+          aria-label="Loading events"
+        >
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
       {error && (
         <div role="alert" className="auth-error">
           {error}{" "}
@@ -99,8 +118,8 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
       .then(setEvent)
       .catch((cause: unknown) =>
         setError(
-          cause instanceof Error ? cause.message : "Could not load event.",
-        ),
+          cause instanceof Error ? cause.message : "Could not load event."
+        )
       )
       .finally(() => setLoading(false));
   }, [eventId]);
@@ -125,8 +144,8 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
         setRegistrationStatus(
           rows.some((registration) => registration.eventId === eventId)
             ? "registered"
-            : "available",
-        ),
+            : "available"
+        )
       )
       .catch(() => setRegistrationStatus("error"));
   }, [eventId]);
@@ -148,10 +167,10 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
   const registrationClosedReason = eventEnded
     ? "This event has ended. Registration is closed."
     : eventStarted
-      ? "This event has already started. Registration is closed."
-      : eventFull
-        ? "This event is full. Registration is closed."
-        : "";
+    ? "This event has already started. Registration is closed."
+    : eventFull
+    ? "This event is full. Registration is closed."
+    : "";
   const lastAvailabilityNotice = useRef("");
   useEffect(() => {
     if (!event || !registrationClosedReason) return;
@@ -160,7 +179,13 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
     lastAvailabilityNotice.current = noticeKey;
     toast(registrationClosedReason);
   }, [event?.id, registrationClosedReason, toast]);
-  if (loading) return <div className="skeleton-stack" role="status" aria-label="Loading event"><span /><span /></div>;
+  if (loading)
+    return (
+      <div className="skeleton-stack" role="status" aria-label="Loading event">
+        <span />
+        <span />
+      </div>
+    );
   if (error || !event)
     return (
       <Empty
@@ -187,7 +212,7 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
         event.id,
         registrationType,
         teamName.trim(),
-        memberEmails,
+        memberEmails
       );
       setRegistrationStatus("registered");
       toast(`You’re registered for ${event.title}. Your ticket is ready.`);
@@ -196,7 +221,7 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
         setEvent((current) =>
           current
             ? { ...current, registered: current.maxParticipants }
-            : current,
+            : current
         );
         return;
       }
@@ -215,7 +240,7 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
       toast(
         cause instanceof Error
           ? cause.message
-          : "Could not register for this event.",
+          : "Could not register for this event."
       );
     } finally {
       setRegistering(false);
@@ -226,27 +251,27 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
     .map((email) => email.trim())
     .filter(Boolean);
   const normalizedTeamEmails = requestedMemberEmails.map((email) =>
-    email.toLowerCase(),
+    email.toLowerCase()
   );
   const leaderEmailIncluded = Boolean(
-    user?.email && normalizedTeamEmails.includes(user.email.toLowerCase()),
+    user?.email && normalizedTeamEmails.includes(user.email.toLowerCase())
   );
   const configuredTeamSize =
     requestedMemberEmails.length +
     Number(Boolean(event.teamLeaderIncluded && !leaderEmailIncluded));
   const teamEmailError = normalizedTeamEmails.some(
-    (email, index) => normalizedTeamEmails.indexOf(email) !== index,
+    (email, index) => normalizedTeamEmails.indexOf(email) !== index
   )
     ? "Remove duplicate member emails."
     : normalizedTeamEmails.some(
-          (email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
-        )
-      ? "Enter a valid student account email for each member."
-      : !event.teamLeaderIncluded &&
-          user?.email &&
-          normalizedTeamEmails.includes(user.email.toLowerCase())
-        ? "The leader is added automatically; do not include your own email."
-        : "";
+        (email) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      )
+    ? "Enter a valid student account email for each member."
+    : !event.teamLeaderIncluded &&
+      user?.email &&
+      normalizedTeamEmails.includes(user.email.toLowerCase())
+    ? "The leader is added automatically; do not include your own email."
+    : "";
   return (
     <>
       <Link to="/student/events" className="back-link">
@@ -347,9 +372,14 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
               <small>
                 Team preview: {user?.name} (leader)
                 {requestedMemberEmails.filter(
-                  (email) => email.toLowerCase() !== user?.email.toLowerCase(),
+                  (email) => email.toLowerCase() !== user?.email.toLowerCase()
                 ).length
-                  ? ` · ${requestedMemberEmails.filter((email) => email.toLowerCase() !== user?.email.toLowerCase()).join(" · ")}`
+                  ? ` · ${requestedMemberEmails
+                      .filter(
+                        (email) =>
+                          email.toLowerCase() !== user?.email.toLowerCase()
+                      )
+                      .join(" · ")}`
                   : " · Add your teammates above"}
               </small>
             </>
@@ -374,18 +404,18 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
             {eventEnded
               ? "Event ended"
               : eventStarted
-                ? "Event already started"
-                : eventFull
-                  ? "Event full"
-                  : registrationStatus === "registered"
-                    ? "Already registered"
-                    : registrationStatus === "checking"
-                      ? "Checking registration…"
-                      : registrationStatus === "error"
-                        ? "Registration unavailable"
-                        : registering
-                          ? "Registering…"
-                          : "Register for free"}{" "}
+              ? "Event already started"
+              : eventFull
+              ? "Event full"
+              : registrationStatus === "registered"
+              ? "Already registered"
+              : registrationStatus === "checking"
+              ? "Checking registration…"
+              : registrationStatus === "error"
+              ? "Registration unavailable"
+              : registering
+              ? "Registering…"
+              : "Register for free"}{" "}
             <ArrowRight size={16} />
           </button>
           <small>

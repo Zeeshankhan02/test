@@ -191,7 +191,7 @@ export function StudentDashboard({
             <span className="chip-icon">
               <Music2 size={14} />
             </span>
-            TECH · MUSIC · CULTURE
+            TECH · MUSIC · CULTURE · GAMING
           </div>
         </div>
       </section>

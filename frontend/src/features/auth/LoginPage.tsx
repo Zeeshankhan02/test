@@ -35,7 +35,7 @@ export function Login({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authMode, setAuthMode] = useState<"login" | "forgot" | "verifyReset">(
-    "login",
+    "login"
   );
   const [otp, setOtp] = useState("");
   const [notice, setNotice] = useState("");
@@ -115,8 +115,8 @@ export function Login({
                   setError(
                     cause instanceof Error
                       ? cause.message
-                      : "Could not request password reset.",
-                  ),
+                      : "Could not request password reset."
+                  )
                 )
                 .finally(() => setSubmitting(false));
               return;
@@ -130,19 +130,19 @@ export function Login({
                   setNotice("Password changed. Signing you in…");
                   const signedIn = await onLogin(role, email, password);
                   setNotice(
-                    signedIn ? "Password changed and you’re signed in." : "",
+                    signedIn ? "Password changed and you’re signed in." : ""
                   );
                   if (!signedIn)
                     setError(
-                      "Password changed, but this account does not have access to the selected workspace.",
+                      "Password changed, but this account does not have access to the selected workspace."
                     );
                 })
                 .catch((cause: unknown) =>
                   setError(
                     cause instanceof Error
                       ? cause.message
-                      : "Could not reset password.",
-                  ),
+                      : "Could not reset password."
+                  )
                 )
                 .finally(() => setSubmitting(false));
               return;
@@ -151,13 +151,13 @@ export function Login({
               .then((valid) => {
                 if (!valid)
                   setError(
-                    "That account does not have access to the selected workspace.",
+                    "That account does not have access to the selected workspace."
                   );
               })
               .catch((cause: unknown) =>
                 setError(
-                  cause instanceof Error ? cause.message : "Could not sign in.",
-                ),
+                  cause instanceof Error ? cause.message : "Could not sign in."
+                )
               )
               .finally(() => setSubmitting(false));
           }}
@@ -276,10 +276,10 @@ export function Login({
             {submitting
               ? "Please wait..."
               : authMode === "forgot"
-                ? "Send verification code"
-                : authMode === "verifyReset"
-                  ? "Change password"
-                  : `Continue as ${role}`}
+              ? "Send verification code"
+              : authMode === "verifyReset"
+              ? "Change password"
+              : `Continue as ${role}`}
             <ArrowRight size={17} />
           </button>
           {authMode === "verifyReset" && (
@@ -296,8 +296,8 @@ export function Login({
                     setError(
                       cause instanceof Error
                         ? cause.message
-                        : "Could not resend the code.",
-                    ),
+                        : "Could not resend the code."
+                    )
                   )
                   .finally(() => setSubmitting(false));
               }}
