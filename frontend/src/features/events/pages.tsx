@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CalendarDays,
   Compass,
-  Download,
   Search,
   Sparkles,
   Trophy,
@@ -16,7 +15,7 @@ import { useAuth } from "../../AuthContext";
 import { Empty, EventCard, PageHead } from "../../shared/components/ui";
 import { useEvents } from "./useEvents";
 
-export function EventsPage({ toast }: { toast: (s: string) => void }) {
+export function EventsPage() {
   const [cat, setCat] = useState("All events");
   const [searchParams, setSearchParams] = useSearchParams();
   const q = searchParams.get("q") || "";
@@ -32,14 +31,6 @@ export function EventsPage({ toast }: { toast: (s: string) => void }) {
         eyebrow="THE FULL LINEUP"
         title="Explore events"
         description="Find the thing you’ll be talking about next week."
-        action={
-          <button
-            className="btn btn-dark"
-            onClick={() => toast("Event calendar downloaded")}
-          >
-            <Download size={16} /> Calendar
-          </button>
-        }
       />
       <div className="events-tools">
         <div className="inline-search">

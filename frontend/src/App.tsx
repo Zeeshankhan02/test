@@ -454,7 +454,7 @@ function Workspace({
               path="/events"
               element={
                 user.role === "student" ? (
-                  <EventsPage toast={toast} />
+                  <EventsPage />
                 ) : (
                   <AdminEvents toast={toast} />
                 )
