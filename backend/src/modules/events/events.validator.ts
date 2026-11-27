@@ -19,8 +19,7 @@ const eventFields = z.object({
 export const eventInput = eventFields.refine(
   (event) =>
     Date.parse(event.endsAt) > Date.parse(event.startsAt) &&
-    event.teamMax >= event.teamMin &&
-    (event.participationType === "individual" || event.teamMin >= 2),
+    event.teamMax >= event.teamMin,
   "Invalid event dates or team size",
 );
 

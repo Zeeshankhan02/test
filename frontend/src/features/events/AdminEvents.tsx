@@ -387,7 +387,7 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
             />
           </label>
           <label>
-            Capacity
+            Maximum event participants
             <input
               type="number"
               min={1}
@@ -414,20 +414,23 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
           {participationType !== "individual" && (
             <>
               <label>
-                Minimum team size
+                Minimum team members
                 <input
                   type="number"
-                  min={2}
+                  min={1}
                   max={20}
                   value={teamMin}
                   onChange={(e) => setTeamMin(Number(e.target.value))}
                 />
               </label>
+              <small>
+                Team member limits count the leader according to the option below.
+              </small>
               <label>
-                Maximum team size
+                Maximum team members
                 <input
                   type="number"
-                  min={teamMin}
+                  min={Math.max(1, teamMin)}
                   max={20}
                   value={teamMax}
                   onChange={(e) => setTeamMax(Number(e.target.value))}
@@ -457,7 +460,7 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
               disabled={
                 saving ||
                 (participationType !== "individual" &&
-                  (teamMin < 2 || teamMax < teamMin)) ||
+                  (teamMin < 1 || teamMax < teamMin)) ||
                 !name.trim() ||
                 !description.trim() ||
                 !venue.trim() ||

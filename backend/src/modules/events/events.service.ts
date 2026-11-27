@@ -110,7 +110,7 @@ export async function editEvent(
   const teamMin = changes.teamMin ?? current.teamMin;
   const teamMax = changes.teamMax ?? current.teamMax;
   const participationType = changes.participationType ?? current.participationType ?? "individual";
-  if (endsAt <= startsAt || teamMax < teamMin || (participationType !== "individual" && teamMin < 2))
+  if (endsAt <= startsAt || teamMax < teamMin || teamMin < 1)
     return fail(400, "VALIDATION_ERROR", "Invalid event dates or team size");
   if (changes.teamMin !== undefined || changes.teamMax !== undefined || changes.participationType !== undefined || changes.teamLeaderIncluded !== undefined) {
     const existing = await Registration.find({ eventId, status: "confirmed" }).select("members memberIds teamName").lean();
