@@ -19,6 +19,28 @@ import { certificatesApi } from "./api/services/certificates.api";
 export { ApiError, refreshSession } from "./api/client";
 export type * from "./api/types";
 
+/** Format calendar dates as DD/MM/YYYY without parsing date-only values as UTC. */
+export function formatDate(value?: string | Date | null): string {
+  if (!value) return "—";
+  if (typeof value === "string") {
+    const dateOnly = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnly) {
+      const [, year, month, day] = dateOnly;
+      const parsed = new Date(Number(year), Number(month) - 1, Number(day));
+      if (parsed.getFullYear() !== Number(year) || parsed.getMonth() !== Number(month) - 1 || parsed.getDate() !== Number(day)) return "—";
+      return `${day}/${month}/${year}`;
+    }
+  }
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-GB");
+}
+
+export function formatDateTime(value?: string | Date | null): string {
+  if (!value || formatDate(value) === "—") return "—";
+  const date = value instanceof Date ? value : new Date(value);
+  return `${formatDate(value)} ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+}
+
 /** Shared hook: fetch the configured fest dates once per app load. */
 export function useFestDates(): ApiFestDates | null {
   const [dates, setDates] = useState<ApiFestDates | null>(
@@ -64,15 +86,19 @@ export function daysUntil(iso: string, timezone?: string | null): string {
   return `${diff} days`;
 }
 
-/** "OCT 15 — 17, 2026" style label, or null when nothing is configured. */
+/** Format the fest range in the fest timezone as DD/MM/YYYY. */
 export function festDateLabel(dates: ApiFestDates | null): string | null {
   if (!dates?.startsAt || !dates?.endsAt) return null;
+  if (
+    Number.isNaN(Date.parse(dates.startsAt)) ||
+    Number.isNaN(Date.parse(dates.endsAt))
+  ) return null;
   const parts = (value: string): Record<string, string> =>
     Object.fromEntries(
       new Intl.DateTimeFormat("en", {
         timeZone: dates.timezone || undefined,
-        month: "short",
-        day: "numeric",
+        month: "2-digit",
+        day: "2-digit",
         year: "numeric",
       })
         .formatToParts(new Date(value))
@@ -80,11 +106,7 @@ export function festDateLabel(dates: ApiFestDates | null): string | null {
     );
   const start = parts(dates.startsAt);
   const end = parts(dates.endsAt);
-  const startMonth = start.month.toUpperCase();
-  const endMonth = end.month.toUpperCase();
-  return startMonth === endMonth && start.year === end.year
-    ? `${startMonth} ${start.day} — ${end.day}, ${end.year}`
-    : `${startMonth} ${start.day} — ${endMonth} ${end.day}, ${end.year}`;
+  return `${start.day}/${start.month}/${start.year} – ${end.day}/${end.month}/${end.year}`;
 }
 
 export function festDurationLabel(dates: ApiFestDates | null): string | null {

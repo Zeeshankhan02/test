@@ -8,6 +8,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "../../../AuthContext";
+import { formatDate, formatDateTime } from "../../../api";
 import type { Volunteer } from "../../../types";
 import {
   AdminDialog,
@@ -168,11 +169,7 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
                   {volunteer.status}
                 </span>
                 <span>
-                  {new Date(volunteer.createdAt).toLocaleDateString(undefined, {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                  {formatDate(volunteer.createdAt)}
                 </span>
                 <span className="volunteer-actions">
                   <button
@@ -298,7 +295,7 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
             <dt>Status</dt>
             <dd>{view.status}</dd>
             <dt>Created</dt>
-            <dd>{new Date(view.createdAt).toLocaleString()}</dd>
+            <dd>{formatDateTime(view.createdAt)}</dd>
           </dl>
           <p className="form-note">
             For security, existing passwords can’t be viewed.

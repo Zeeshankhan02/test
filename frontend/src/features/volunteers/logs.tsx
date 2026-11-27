@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CalendarDays, ChevronDown, Download, Search } from "lucide-react";
+import { formatDateTime } from "../../api";
 import { api } from "../../api";
 import { PageHead } from "../../shared/components/ui";
 
@@ -120,7 +121,7 @@ export function ScanLogs() {
               </div>
               <code>{scan.ticketId}</code>
               <span className="logs-time">
-                {new Date(scan.scannedAt).toLocaleString()}
+                {formatDateTime(scan.scannedAt)}
               </span>
               <span
                 className={

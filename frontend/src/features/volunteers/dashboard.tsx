@@ -9,7 +9,7 @@ import {
   Compass,
   ScanLine,
 } from "lucide-react";
-import { api } from "../../api";
+import { api, formatDateTime } from "../../api";
 import { ScanLogItem } from "./ScanLogItem";
 import { Stat } from "../../shared/components/ui";
 
@@ -89,7 +89,7 @@ export function VolunteerDashboard() {
           <p>
             <CalendarDays />{" "}
             {summary?.recent[0]
-              ? new Date(summary.recent[0].scannedAt).toLocaleString()
+              ? formatDateTime(summary.recent[0].scannedAt)
               : "Your scan activity will appear here."}
           </p>
           <p>

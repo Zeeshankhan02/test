@@ -3,7 +3,7 @@ import { PDFDownloadLink, Document, Image, Page, StyleSheet, Text, View, pdf } f
 import { renderToStaticMarkup } from "react-dom/server";
 import QRCode from "react-qr-code";
 import { Download, Share2, ShieldCheck, Ticket } from "lucide-react";
-import { api } from "../../api";
+import { api, formatDateTime } from "../../api";
 import { useAuth } from "../../AuthContext";
 import { Empty, PageHead } from "../../shared/components/ui";
 
@@ -42,7 +42,7 @@ function TicketPdf({
           <Text style={ticketPdfStyles.description}>{event?.description || "Present this QR code at the entrance."}</Text>
           <View style={ticketPdfStyles.row}><Text style={ticketPdfStyles.label}>PARTICIPANT</Text><Text style={ticketPdfStyles.value}>{participantName}</Text></View>
           {teamName && <View style={ticketPdfStyles.row}><Text style={ticketPdfStyles.label}>TEAM</Text><Text style={ticketPdfStyles.value}>{teamName}</Text></View>}
-          <View style={ticketPdfStyles.row}><Text style={ticketPdfStyles.label}>DATE & VENUE</Text><Text style={ticketPdfStyles.value}>{event?.startsAt ? new Date(event.startsAt).toLocaleString() : "Unavailable"} · {event?.venue || "Venue unavailable"}</Text></View>
+          <View style={ticketPdfStyles.row}><Text style={ticketPdfStyles.label}>DATE & VENUE</Text><Text style={ticketPdfStyles.value}>{formatDateTime(event?.startsAt)} · {event?.venue || "Venue unavailable"}</Text></View>
           <View style={ticketPdfStyles.footer}>
             <View><Text style={ticketPdfStyles.label}>TICKET ID</Text><Text style={ticketPdfStyles.ticketId}>{ticket._id}</Text><Text style={ticketPdfStyles.label}>This QR code can only be scanned once.</Text></View>
             <Image src={qr} style={ticketPdfStyles.qr} />
@@ -162,9 +162,7 @@ export function TicketsPage({ toast }: { toast: (s: string) => void }) {
                     <div>
                       <span>DATE & TIME</span>
                       <b>
-                        {event?.startsAt
-                          ? new Date(event.startsAt).toLocaleString()
-                          : "Unavailable"}
+                        {formatDateTime(event?.startsAt)}
                       </b>
                     </div>
                     <div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, CircleHelp, Clock3, Sparkles } from "lucide-react";
-import { api, type ApiCompetitionProgress, type ApiQuiz } from "../../api";
+import { api, formatDateTime, type ApiCompetitionProgress, type ApiQuiz } from "../../api";
 import { Empty, PageHead } from "../../shared/components/ui";
 
 export function QuizzesPage({
@@ -560,7 +560,7 @@ export function QuizzesPage({
               active.eventStartsAt && (
                 <p role="status">
                   This quiz opens when the event starts on{" "}
-                  {new Date(active.eventStartsAt).toLocaleString()}.
+                  {formatDateTime(active.eventStartsAt)}.
                 </p>
               )}
             {active?.status === "published" &&

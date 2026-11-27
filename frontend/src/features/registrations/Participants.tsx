@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Check, Download, Flame, Search, Users } from "lucide-react";
-import { api, type ApiRegistration } from "../../api";
+import { api, formatDate, type ApiRegistration } from "../../api";
 import type { Event } from "../../types";
 import { PageHead, Stat } from "../../shared/components/ui";
 
@@ -177,7 +177,7 @@ export function Participants() {
                   <small>{row.teamName || "Individual registration"}</small>
                 </span>
                 <span className="logs-time">
-                  {new Date(row.createdAt).toLocaleDateString()}
+                  {formatDate(row.createdAt)}
                 </span>
                 <span className="status-valid">
                   <i />

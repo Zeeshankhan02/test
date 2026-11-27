@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Clock3, Trophy } from "lucide-react";
-import { api, type ApiCompetitionLeaderboards, type ApiQuiz } from "../../api";
+import { api, formatDate, type ApiCompetitionLeaderboards, type ApiQuiz } from "../../api";
 import { useAuth } from "../../AuthContext";
 import { PageHead, Podium } from "../../shared/components/ui";
 
@@ -131,7 +131,7 @@ export function LeaderboardPage() {
             </h2>
             <span>
               {roundBoard?.published
-                ? `Published ${roundBoard.publishedAt ? new Date(roundBoard.publishedAt).toLocaleDateString() : ""}`
+                ? `Published ${roundBoard.publishedAt ? formatDate(roundBoard.publishedAt) : ""}`
                 : "Not published yet"}
             </span>
           </div>
@@ -215,7 +215,7 @@ export function LeaderboardPage() {
                 </b>
                 <span className="rank-time">
                   {r.submittedAt
-                    ? new Date(r.submittedAt).toLocaleDateString()
+                    ? formatDate(r.submittedAt)
                     : "—"}
                 </span>
               </div>

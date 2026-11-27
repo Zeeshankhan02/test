@@ -15,6 +15,8 @@ import {
 import {
   api,
   daysUntil,
+  formatDate,
+  formatDateTime,
   festDateLabel,
   festDurationLabel,
   useFestDates,
@@ -332,7 +334,7 @@ export function StudentDashboard({
                 <div className="next-details">
                   <span>
                     <CalendarDays size={14} />{" "}
-                    {new Date(registrations[0].createdAt).toLocaleDateString()}
+                    {formatDate(registrations[0].createdAt)}
                   </span>
                   <span>
                     <Ticket size={14} /> Ticket ready
@@ -373,7 +375,7 @@ export function StudentDashboard({
               <p>{latestNotice.message}</p>
               <span className="notice-time">
                 <span className="notice-dot" />
-                {new Date(latestNotice.timestamp).toLocaleString()}
+                {formatDateTime(latestNotice.timestamp)}
               </span>
             </>
           ) : (

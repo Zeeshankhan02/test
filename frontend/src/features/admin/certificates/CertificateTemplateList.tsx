@@ -1,4 +1,5 @@
 import type { CertificateTemplate, Event } from "../../../types";
+import { formatDate } from "../../../api";
 import { EmptyState } from "../components/AdminShared";
 
 type CertificateTemplateListProps = {
@@ -73,11 +74,7 @@ export function CertificateTemplateList({
                 </i>
               </span>
               <span>
-                {new Date(template.createdAt).toLocaleDateString(undefined, {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
+                {formatDate(template.createdAt)}
               </span>
               <span className="certificate-row-actions">
                 <button

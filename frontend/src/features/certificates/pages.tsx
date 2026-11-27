@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { PDFDownloadLink, PDFViewer } from "@react-pdf/renderer";
 import { Download, Trophy } from "lucide-react";
-import { api, type ApiCertificate } from "../../api";
+import { api, formatDate, type ApiCertificate } from "../../api";
 import CertificatePdf from "../../CertificatePdf";
 import { Modal } from "../../shared/components/ui";
 
@@ -87,7 +87,7 @@ export function PublicCertificateVerification() {
                 <p>
                   Issued{" "}
                   {result.issuedAt
-                    ? new Date(result.issuedAt).toLocaleDateString()
+                    ? formatDate(result.issuedAt)
                     : ""}
                 </p>
               </>
@@ -185,7 +185,7 @@ export function StudentCertificates({ festName }: { festName: string }) {
                       {event?.title || "Fest event"} ·{" "}
                       {certificate.rank ? `Rank ${certificate.rank} · ` : ""}
                       {certificate.certificateId} · issued{" "}
-                      {new Date(certificate.issuedAt).toLocaleDateString()}
+                      {formatDate(certificate.issuedAt)}
                     </small>
                   </div>
                   <PDFDownloadLink

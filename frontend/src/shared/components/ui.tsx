@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import type { Event, User } from "../../types";
+import { formatDate } from "../../api";
 export function ProfilePage({ user }: { user: User }) {
   return (
     <section className="profile-card">
@@ -95,10 +96,7 @@ export function EventCard({ event }: { event: Event }) {
         <div className="event-where">
           <span>
             <CalendarDays size={14} />
-            {new Date(`${event.date}T00:00:00`).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-            })}{" "}
+            {formatDate(event.date)}{" "}
             · {event.time}
           </span>
           <span>

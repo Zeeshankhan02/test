@@ -10,7 +10,7 @@ import {
   Plus,
   Users,
 } from "lucide-react";
-import { api } from "../../api";
+import { api, formatDate } from "../../api";
 import { useAuth } from "../../AuthContext";
 import { Stat } from "../../shared/components/ui";
 import { FestDatesCard } from "../fest-config/FestDatesCard";
@@ -145,12 +145,7 @@ export function AdminDashboard({ toast }: { toast: (s: string) => void }) {
                   )
                   .map((item) => (
                     <span key={item.date}>
-                      {new Date(`${item.date}T00:00:00`)
-                        .toLocaleDateString(undefined, {
-                          month: "short",
-                          day: "2-digit",
-                        })
-                        .toUpperCase()}
+                      {formatDate(item.date)}
                     </span>
                   ))}
               </div>

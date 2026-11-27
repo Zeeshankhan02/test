@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell, CalendarDays, Check, Ticket, Trophy } from "lucide-react";
-import { api } from "../../api";
+import { api, formatDate } from "../../api";
 import type { Notice } from "../../types";
 import { Empty, PageHead } from "../../shared/components/ui";
 
@@ -122,10 +122,7 @@ export function NotificationCenter({
               </div>
               <p>{n.message}</p>
               <small>
-                {new Date(n.timestamp).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                })}{" "}
+                {formatDate(n.timestamp)}{" "}
                 · FestiQO
               </small>
             </div>

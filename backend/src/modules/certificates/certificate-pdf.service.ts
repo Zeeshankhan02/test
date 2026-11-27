@@ -57,10 +57,10 @@ export async function renderCertificatePdf(userId: string, certificateDocId: str
   const certificateTitle = template.title || "Certificate of Participation";
   const festName = fest?.title || "YUKTI";
   const datePart = (date: Date) =>
-    new Intl.DateTimeFormat("en", {
+    new Intl.DateTimeFormat("en-GB", {
       timeZone: fest?.timezone || undefined,
-      month: "short",
-      day: "numeric",
+      month: "2-digit",
+      day: "2-digit",
       year: "numeric",
     }).formatToParts(date);
   const schedule = fest?.startsAt && fest?.endsAt
@@ -76,9 +76,7 @@ export async function renderCertificatePdf(userId: string, certificateDocId: str
         const endYear = part(endParts, "year");
         const days = (parts: Intl.DateTimeFormatPart[]) => Date.UTC(Number(part(parts, "year")), new Date(`${part(parts, "month")} 1, 2000`).getMonth(), Number(part(parts, "day")));
         const duration = Math.floor((days(endParts) - days(startParts)) / 86_400_000) + 1;
-        const range = startMonth === endMonth && startYear === endYear
-          ? `${startMonth} ${startDay} — ${endDay}, ${endYear}`
-          : `${startMonth} ${startDay} — ${endMonth} ${endDay}, ${endYear}`;
+        const range = `${startDay}/${startMonth}/${startYear} – ${endDay}/${endMonth}/${endYear}`;
         return `${range} · ${duration} ${duration === 1 ? "day" : "days"}`;
       })()
     : "Dates coming soon";
@@ -155,8 +153,8 @@ export async function renderCertificatePdf(userId: string, certificateDocId: str
   doc.setTextColor(130, 128, 138);
   const issuedText = issuedAt
     ? new Date(issuedAt).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "long",
+        day: "2-digit",
+        month: "2-digit",
         year: "numeric",
       })
     : "";

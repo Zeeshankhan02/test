@@ -8,7 +8,7 @@ import {
 } from "@react-pdf/renderer";
 import { renderToStaticMarkup } from "react-dom/server";
 import QRCode from "react-qr-code";
-import type { ApiCertificate } from "./api";
+import { formatDate, type ApiCertificate } from "./api";
 
 const styles = StyleSheet.create({
   page: {
@@ -89,6 +89,7 @@ export default function CertificatePdf({
   const qr = `data:image/svg+xml;base64,${btoa(
     renderToStaticMarkup(<QRCode value={verificationUrl} size={120} />)
   )}`;
+  const issuedAt = certificate.issuedAt || new Date();
   return (
     <Document title={certificate.title || award} author="FestiQO">
       <Page size="A4" orientation="landscape" style={styles.page}>
@@ -121,14 +122,12 @@ export default function CertificatePdf({
               <Text style={styles.event}>{eventName}</Text>
               {eventDate && (
                 <Text style={styles.info}>
-                  Event completed {new Date(eventDate).toLocaleDateString()}
+                  Event completed {formatDate(eventDate)}
                 </Text>
               )}
               <Text style={styles.info}>
                 Issued{" "}
-                {new Date(
-                  certificate.issuedAt || Date.now()
-                ).toLocaleDateString()}
+                {formatDate(issuedAt)}
               </Text>
             </View>
             <View style={styles.footer}>

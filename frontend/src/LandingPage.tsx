@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { api, festDateLabel, festDurationLabel, useFestDates } from "./api";
+import { api, festDateLabel, festDurationLabel, formatDate, useFestDates } from "./api";
 import type { Event } from "./types";
 import ThemeToggle from "./ThemeToggle";
 
@@ -191,10 +191,7 @@ export default function LandingPage({
                 <div>
                   <span>
                     <CalendarDays size={14} />
-                    {new Date(`${event.date}T00:00:00`).toLocaleDateString(
-                      "en-US",
-                      { month: "short", day: "numeric" }
-                    )}{" "}
+                    {formatDate(event.date)}{" "}
                     · {event.time}
                   </span>
                   <span>

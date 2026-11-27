@@ -10,7 +10,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
-import { api, ApiError } from "../../api";
+import { api, ApiError, formatDate } from "../../api";
 import type { Event } from "../../types";
 import { useAuth } from "../../AuthContext";
 import { Empty, EventCard, PageHead } from "../../shared/components/ui";
@@ -313,11 +313,7 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
           <h3>Everything you need to know.</h3>
           <p>
             <CalendarDays />
-            {new Date(`${event.date}T00:00:00`).toLocaleDateString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}{" "}
+            {formatDate(event.date)}{" "}
             · {event.time}
           </p>
           <p>
