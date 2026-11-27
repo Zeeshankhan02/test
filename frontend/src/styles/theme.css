@@ -312,6 +312,14 @@ html[data-theme="dark"] .result-check {
   background: #1e4539;
   color: #82dfb8;
 }
+html[data-theme="dark"] .scan-success h2,
+html[data-theme="dark"] .result-ticket b {
+  color: #e9edf4;
+}
+html[data-theme="dark"] .scan-success > p,
+html[data-theme="dark"] .result-ticket span {
+  color: #b7c0cc;
+}
 html[data-theme="dark"] .scan-empty-icon {
   background: #302c44;
   color: #c7baff;
