@@ -107,9 +107,10 @@ export default function CertificatePdf({
                 {festName.toUpperCase()} · OFFICIAL RECOGNITION
               </Text>
               <Text style={[styles.title, { color: medalColor }]}>
-                {rank
-                  ? "CERTIFICATE OF ACHIEVEMENT"
-                  : "CERTIFICATE OF PARTICIPATION"}
+                {certificate.title?.trim().toUpperCase() ||
+                  (rank
+                    ? "CERTIFICATE OF ACHIEVEMENT"
+                    : "CERTIFICATE OF PARTICIPATION")}
               </Text>
               <Text style={styles.subtitle}>
                 {certificate.description ||
