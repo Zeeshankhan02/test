@@ -312,6 +312,19 @@
   font-weight: 700;
   color: #526338;
   padding-bottom: 5px;
+  border-radius: 3px;
+  transition: color 160ms ease, transform 160ms ease;
+}
+.landing-section-head > a:hover {
+  color: #344222;
+  transform: translateY(-2px);
+}
+.landing-section-head > a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+.landing-section-head > a:active {
+  transform: scale(0.98);
 }
 .landing-event-grid {
   display: grid;
