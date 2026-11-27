@@ -56,3 +56,9 @@ export async function setVolunteerStatus(
   });
   return user;
 }
+
+export async function deactivateVolunteer(adminId: string, userId: string) {
+  await setVolunteerStatus(adminId, userId, false);
+  await recordAudit(adminId, "volunteer.soft_deleted", "user", userId);
+  return { deleted: true };
+}

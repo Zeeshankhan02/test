@@ -6,6 +6,7 @@ import {
   Plus,
   Search,
   ShieldCheck,
+  Trash2,
 } from "lucide-react";
 import { useAuth } from "../../../AuthContext";
 import { formatDate, formatDateTime } from "../../../api";
@@ -25,6 +26,7 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
     reloadVolunteers,
     createVolunteer,
     setVolunteerStatus,
+    deleteVolunteer,
   } = useAuth();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -37,6 +39,9 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
     password: string;
   } | null>(null);
   const [view, setView] = useState<Volunteer | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Volunteer | null>(null);
+  const [deletingId, setDeletingId] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const loadError = !!volunteersError;
   const filtered = volunteers.filter(
     (volunteer) =>
@@ -82,6 +87,22 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
       setFormError(
         "Clipboard access is unavailable. Select and copy the password.",
       );
+    }
+  };
+  const confirmDelete = async () => {
+    if (!deleteTarget || deletingId) return;
+    setDeletingId(deleteTarget.id);
+    setDeleteError("");
+    try {
+      await deleteVolunteer(deleteTarget.id);
+      toast("Volunteer access removed; historical records were retained.");
+      setDeleteTarget(null);
+    } catch (cause) {
+      setDeleteError(
+        cause instanceof Error ? cause.message : "Could not delete volunteer.",
+      );
+    } finally {
+      setDeletingId("");
     }
   };
   return (
@@ -174,12 +195,14 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
                 <span className="volunteer-actions">
                   <button
                     className="btn btn-outline"
+                    disabled={!!deletingId}
                     onClick={() => setView(volunteer)}
                   >
                     View
                   </button>
                   <button
                     className="btn btn-outline"
+                    disabled={!!deletingId}
                     onClick={() =>
                       void setVolunteerStatus(
                         volunteer.id,
@@ -197,6 +220,18 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
                       ? "Deactivate"
                       : "Reactivate"}
                   </button>
+                  {volunteer.status === "active" && (
+                    <button
+                      className="btn btn-outline"
+                      disabled={!!deletingId}
+                      onClick={() => {
+                        setDeleteError("");
+                        setDeleteTarget(volunteer);
+                      }}
+                    >
+                      <Trash2 size={14} /> Delete
+                    </button>
+                  )}
                 </span>
               </div>
             ))
@@ -300,6 +335,41 @@ export function VolunteersPage({ toast }: { toast: Toast }) {
           <p className="form-note">
             For security, existing passwords can’t be viewed.
           </p>
+        </AdminDialog>
+      )}
+      {deleteTarget && (
+        <AdminDialog
+          title="Delete volunteer access?"
+          close={() => {
+            if (!deletingId) setDeleteTarget(null);
+          }}
+        >
+          <p>
+            This will disable sign-in for <b>{deleteTarget.email}</b>. Check-in
+            and attendance history will be retained, and an admin can reactivate
+            the account later.
+          </p>
+          {deleteError && (
+            <p className="auth-error" role="alert">
+              {deleteError}
+            </p>
+          )}
+          <div className="modal-actions">
+            <button
+              className="btn btn-outline"
+              disabled={!!deletingId}
+              onClick={() => setDeleteTarget(null)}
+            >
+              Cancel
+            </button>
+            <button
+              className="btn btn-dark"
+              disabled={!!deletingId}
+              onClick={() => void confirmDelete()}
+            >
+              {deletingId ? "Deleting…" : "Delete volunteer"}
+            </button>
+          </div>
         </AdminDialog>
       )}
     </>

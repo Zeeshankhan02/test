@@ -23,4 +23,7 @@ export const volunteersApi = {
       `/volunteers/${id}/status`,
       json("PATCH", { active: status === "active" }),
     ),
+
+  deleteVolunteer: (id: string) =>
+    request<{ deleted: boolean }>(`/volunteers/${id}`, json("DELETE")),
 };

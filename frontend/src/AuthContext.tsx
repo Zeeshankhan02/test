@@ -27,6 +27,7 @@ type AuthValue = {
     id: string,
     status: Volunteer["status"],
   ) => Promise<void>;
+  deleteVolunteer: (id: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -123,6 +124,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       current.map((item) => (item.id === id ? { ...item, status } : item)),
     );
   };
+  const deleteVolunteer = async (id: string) => {
+    await api.deleteVolunteer(id);
+    setVolunteers((current) =>
+      current.map((item) => (item.id === id ? { ...item, status: "inactive" } : item)),
+    );
+  };
 
   return (
     <AuthContext.Provider
@@ -140,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         verifyStudentSignup,
         createVolunteer,
         setVolunteerStatus,
+        deleteVolunteer,
       }}
     >
       {children}
