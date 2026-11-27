@@ -131,7 +131,9 @@ export function StudentDashboard({
   }, []);
   const shown = useMemo(
     () =>
-      events.filter((e) => filter === "All events" || e.category === filter),
+      events
+        .filter((e) => filter === "All events" || e.category === filter)
+        .slice(0, 3),
     [events, filter]
   );
   return (
