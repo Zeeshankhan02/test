@@ -682,9 +682,6 @@ select:focus-visible {
   color: #777b87;
   font-size: 10px;
 }
-.stats-row .stat-card:nth-child(2) .stat-label {
-  white-space: nowrap;
-}
 .stat-value {
   display: block;
   font: 700 22px Manrope, sans-serif;
@@ -1365,6 +1362,12 @@ select:focus-visible {
 }
 .quiz-meta span:nth-child(2n) {
   color: #d1d0d5;
+}
+.quiz-meta span:nth-child(3) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
 }
 .quiz-meta svg {
   vertical-align: middle;
