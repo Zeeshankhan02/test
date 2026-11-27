@@ -58,6 +58,11 @@ export type ApiRegistration = {
   status: string;
 };
 
+export type ApiRegistrationPage = {
+  data: ApiRegistration[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+};
+
 export type ApiFestDates = {
   title: string | null;
   startsAt: string | null;

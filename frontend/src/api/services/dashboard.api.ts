@@ -1,5 +1,5 @@
 import { request } from "../client";
-import type { ApiRegistration, ApiDashboard } from "../types";
+import type { ApiDashboard, ApiRegistrationPage } from "../types";
 
 export const dashboardApi = {
   dashboard: () => request<ApiDashboard>("/admin/dashboard"),
@@ -10,12 +10,13 @@ export const dashboardApi = {
       limit?: number;
       status?: string;
       eventId?: string;
+      q?: string;
     } = {},
   ) => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(filters))
       if (value !== undefined && value !== "") query.set(key, String(value));
-    return request<ApiRegistration[]>(
+    return request<ApiRegistrationPage>(
       `/registrations${query.size ? `?${query}` : ""}`,
     );
   },

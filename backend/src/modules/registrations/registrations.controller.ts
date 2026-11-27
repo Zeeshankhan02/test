@@ -17,8 +17,9 @@ export const listRegistrations = asyncRoute(async (req, res) => {
     query.limit,
     query.status,
     query.eventId,
+    query.q,
   );
-  return res.json({ success: true, ...result });
+  return success(res, result);
 });
 
 export const registerForEvent = asyncRoute(async (req, res) => {

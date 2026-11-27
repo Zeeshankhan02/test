@@ -19,8 +19,32 @@ export async function listRegistrations(
   limit: number,
   status?: "confirmed" | "cancelled",
   eventId?: string,
+  q?: string,
 ) {
-  const filter = { ...(status ? { status } : {}), ...(eventId ? { eventId } : {}) };
+  const expression = q?.trim()
+    ? new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")
+    : null;
+  let searchFilter: Record<string, unknown> = {};
+  if (expression) {
+    const [userIds, eventIds] = await Promise.all([
+      User.find({ $or: [{ name: expression }, { email: expression }] }).distinct("_id"),
+      Event.find({ title: expression }).distinct("_id"),
+    ]);
+    searchFilter = {
+      $or: [
+        { userId: { $in: userIds } },
+        { memberIds: { $in: userIds } },
+        { teamName: expression },
+        { members: expression },
+        { eventId: { $in: eventIds } },
+      ],
+    };
+  }
+  const filter = {
+    ...(status ? { status } : {}),
+    ...(eventId ? { eventId } : {}),
+    ...searchFilter,
+  };
   const [data, total] = await Promise.all([
     Registration.find(filter)
       .sort({ createdAt: -1 })

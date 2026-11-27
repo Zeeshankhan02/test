@@ -6,6 +6,7 @@ export const registrationsQuery = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
   status: z.enum(["confirmed", "cancelled"]).optional(),
   eventId: objectId.optional(),
+  q: z.string().trim().max(100).optional(),
 });
 
 export const registrationInput = z.object({

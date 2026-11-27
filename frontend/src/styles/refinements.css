@@ -1023,6 +1023,21 @@ body {
 .skeleton-participant-row > span:nth-child(4) {
   width: 50%;
 }
+.participant-pagination {
+  height: auto;
+  min-height: 52px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.participant-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.participant-pagination button {
+  min-height: 30px;
+  white-space: nowrap;
+}
 .logs-participant small,
 .participant-row > span small {
   font-size: 9px;
@@ -2425,6 +2440,14 @@ html[data-theme="dark"] .leaderboard-winner small {
   color: #c4b77e;
 }
 @media (max-width: 560px) {
+  .participant-pagination {
+    justify-content: center;
+    padding: 10px;
+  }
+  .participant-pagination > span {
+    width: 100%;
+    text-align: center;
+  }
   .leaderboard-quiz-select {
     align-items: stretch;
     flex-direction: column;
