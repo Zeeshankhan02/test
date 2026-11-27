@@ -383,7 +383,11 @@
   margin: 0;
 }
 .landing-event-content p {
-  min-height: 43px;
+  height: 3.1em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: #777d80;
   font-size: 12px;
   line-height: 1.55;
