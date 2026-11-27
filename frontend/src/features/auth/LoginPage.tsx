@@ -339,7 +339,7 @@ export function Login({
         </form>
         <div className="login-help">
           <CircleHelp size={15} /> Need a hand?{" "}
-          <a href="mailto:hello@FestiQO.campus">Get in touch</a>
+          <a href="khanzeeshan0871@gmail.com">Get in touch</a>
         </div>
       </div>
     </div>
