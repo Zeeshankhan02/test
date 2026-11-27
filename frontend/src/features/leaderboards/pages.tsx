@@ -70,10 +70,10 @@ export function LeaderboardPage() {
   const rows = roundBoard?.rankings ?? [];
   const roundLabel =
     round === "round1"
-      ? "Round 1"
+      ? "Round 1 (Quiz Competition)"
       : round === "round2"
-        ? "Round 2"
-        : "Final results";
+        ? "Round 2 (Debugging)"
+        : "Round 3 (Problem Statement)";
   return (
     <>
       <PageHead
@@ -109,7 +109,7 @@ export function LeaderboardPage() {
             [
               ["round1", "Round 1"],
               ["round2", "Round 2"],
-              ["final", "Final results"],
+              ["final", "Round 3"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -126,10 +126,9 @@ export function LeaderboardPage() {
         </div>
         {board && (
           <div className="leaderboard-round-title">
-            <h2>
-              {board.quiz.title} · {roundLabel}
-            </h2>
+            <h2>{roundLabel}</h2>
             <span>
+              {board.quiz.title} ·{" "}
               {roundBoard?.published
                 ? `Published ${roundBoard.publishedAt ? formatDate(roundBoard.publishedAt) : ""}`
                 : "Not published yet"}

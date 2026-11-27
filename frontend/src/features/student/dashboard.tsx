@@ -95,10 +95,10 @@ export function StudentDashboard({
         if (publishedRank?.row) {
           const roundLabel =
             publishedRank.round === "round1"
-              ? "Round 1"
+              ? "Round 1 (Quiz Competition)"
               : publishedRank.round === "round2"
-              ? "Round 2"
-              : "Final";
+              ? "Round 2 (Debugging)"
+              : "Round 3 (Problem Statement)";
           setQuizRank({
             rank: publishedRank.row.rank,
             detail: `${roundLabel} · ${quiz.title}`,
