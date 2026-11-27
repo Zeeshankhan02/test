@@ -149,7 +149,10 @@ export function TicketsPage({ toast }: { toast: (s: string) => void }) {
               <div className="ticket-card">
                 <div className="ticket-main">
                   <div className="ticket-head">
-                    <span className="category-tag">TECHNICAL · TEAM EVENT</span>
+                    <span className="category-tag">
+                      {event?.category || "Category unavailable"} ·{" "}
+                      {registration?.teamName ? "Team event" : "Individual event"}
+                    </span>
                     <span className="status-badge">
                       <i /> {ticketStatus}
                     </span>

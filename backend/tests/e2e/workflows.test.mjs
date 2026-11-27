@@ -243,10 +243,11 @@ try {
     (await call("/registrations/me", { actor: winnerActor })).result.data[0].status,
     "confirmed",
   );
-  assert.equal(
-    (await call("/tickets/me", { actor: winnerActor })).result.data[0].status,
-    "checked_in",
-  );
+  const participantTickets = (
+    await call("/tickets/me", { actor: winnerActor })
+  ).result.data;
+  assert.equal(participantTickets[0].status, "checked_in");
+  assert.equal(participantTickets[0].event.category, "Technical");
   const dashboard = await call("/admin/dashboard", { actor: accounts.admin });
   assert.equal(dashboard.result.data.checkIns, 1);
   assert.equal(dashboard.result.data.registrations, 1);
