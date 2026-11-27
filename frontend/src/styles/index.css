@@ -754,6 +754,8 @@ select:focus-visible {
   gap: 14px;
 }
 .event-card {
+  display: flex;
+  flex-direction: column;
   background: white;
   border: 1px solid #ececf0;
   border-radius: 12px;
@@ -813,6 +815,9 @@ select:focus-visible {
   color: #7658e8;
 }
 .event-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: 13px 13px 12px;
 }
 .event-title-row {
@@ -856,7 +861,7 @@ select:focus-visible {
 }
 .event-footer {
   border-top: 1px solid #f0f0f2;
-  margin-top: 12px;
+  margin-top: auto;
   padding-top: 10px;
   display: flex;
   align-items: center;
@@ -3422,7 +3427,7 @@ select:focus-visible {
     width: 11px;
   }
   .event-footer {
-    margin-top: 8px;
+    margin-top: auto;
     padding-top: 7px;
   }
   .capacity {
