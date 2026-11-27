@@ -256,7 +256,7 @@ export function ScannerPage({ toast }: { toast: (s: string) => void }) {
                 ? `${scanProgress.successful} / ${scanProgress.eligible}`
                 : "—"}
             </b>
-            <small>successful check-ins / eligible tickets</small>
+            <small>successful check-ins / eligible participants</small>
             <i
               role="progressbar"
               aria-valuemin={0}

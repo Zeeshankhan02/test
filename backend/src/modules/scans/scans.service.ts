@@ -110,7 +110,7 @@ export async function checkInTicket(volunteerId: string, credential: string) {
 export async function getScanSummary(volunteerId: string) {
   const startOfDay = new Date();
   startOfDay.setUTCHours(0, 0, 0, 0);
-  const [todayCheckIns, todayScans, totalCheckIns, totalSuccessfulCheckIns, totalEligibleParticipants, logs] = await Promise.all([
+  const [todayCheckIns, todayScans, totalCheckIns, progressRows, logs] = await Promise.all([
     ScanLog.countDocuments({
       volunteerId,
       status: "valid_entry",
@@ -118,8 +118,48 @@ export async function getScanSummary(volunteerId: string) {
     }),
     ScanLog.countDocuments({ volunteerId, scannedAt: { $gte: startOfDay } }),
     ScanLog.countDocuments({ volunteerId, status: "valid_entry" }),
-    Ticket.countDocuments({ status: "checked_in" }),
-    Ticket.countDocuments({ status: { $in: ["active", "checked_in"] } }),
+    Ticket.aggregate<{
+      totalSuccessfulCheckIns: number;
+      totalEligibleParticipants: number;
+    }>([
+      { $match: { status: { $in: ["active", "checked_in"] } } },
+      {
+        $lookup: {
+          from: Registration.collection.name,
+          localField: "registrationId",
+          foreignField: "_id",
+          as: "registration",
+        },
+      },
+      { $unwind: "$registration" },
+      { $match: { "registration.status": "confirmed" } },
+      {
+        $set: {
+          participantCount: {
+            $max: [
+              { $size: { $ifNull: ["$registration.memberIds", []] } },
+              { $size: { $ifNull: ["$registration.members", []] } },
+              1,
+            ],
+          },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalEligibleParticipants: { $sum: "$participantCount" },
+          totalSuccessfulCheckIns: {
+            $sum: {
+              $cond: [
+                { $eq: ["$status", "checked_in"] },
+                "$participantCount",
+                0,
+              ],
+            },
+          },
+        },
+      },
+    ]),
     ScanLog.find({ volunteerId, status: "valid_entry" })
       .sort({ createdAt: -1 })
       .limit(5)
@@ -156,8 +196,8 @@ export async function getScanSummary(volunteerId: string) {
     todayCheckIns,
     todayScans,
     totalCheckIns,
-    totalSuccessfulCheckIns,
-    totalEligibleParticipants,
+    totalSuccessfulCheckIns: progressRows[0]?.totalSuccessfulCheckIns ?? 0,
+    totalEligibleParticipants: progressRows[0]?.totalEligibleParticipants ?? 0,
     recent: logs.map((log) => {
       const registration = log.ticketId
         ? registrationById.get(ticketRegistration.get(String(log.ticketId)) || "")
