@@ -8,7 +8,6 @@ import {
   Search,
   Settings,
   Trash2,
-  X,
 } from "lucide-react";
 import { api, type EventDraft } from "../../api";
 import type { Event } from "../../types";
@@ -177,33 +176,6 @@ export function AdminEvents({ toast }: { toast: (s: string) => void }) {
               >
                 <Settings size={16} />
               </button>
-              {!["cancelled", "archived", "ended"].includes(e.status) && (
-                <button
-                  className="icon-button"
-                  aria-label="Cancel event"
-                  onClick={() =>
-                    void api
-                      .cancelEvent(e.id)
-                      .then((event) => {
-                        setList((current) =>
-                          current.map((item) =>
-                            item.id === event.id ? event : item
-                          )
-                        );
-                        toast("Event cancelled");
-                      })
-                      .catch((cause: unknown) =>
-                        setError(
-                          cause instanceof Error
-                            ? cause.message
-                            : "Could not cancel event."
-                        )
-                      )
-                  }
-                >
-                  <X size={16} />
-                </button>
-              )}
               {["cancelled", "ended"].includes(e.status) && (
                 <button
                   className="icon-button"
