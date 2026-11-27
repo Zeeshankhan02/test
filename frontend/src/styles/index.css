@@ -1200,6 +1200,9 @@ select:focus-visible {
   padding: 9px;
   border-radius: 8px;
 }
+.qr-box [role="status"] {
+  color: #464a56;
+}
 .ticket-number {
   font: 600 9px "DM Sans";
   letter-spacing: 0.6px;
