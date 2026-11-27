@@ -397,6 +397,7 @@
   -webkit-line-clamp: 2;
   color: #777d80;
   font-size: 12px;
+  font-weight: 300;
   line-height: 1.55;
 }
 .landing-event-content > div {
