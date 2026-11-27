@@ -201,7 +201,9 @@ export default function LandingPage({
                   </span>
                   <span title={event.venue}>
                     <MapPin size={14} />
-                    {event.venue}
+                    {event.venue.length > 10
+                      ? `${event.venue.slice(0, 10)}…`
+                      : event.venue}
                   </span>
                 </div>
               </div>
