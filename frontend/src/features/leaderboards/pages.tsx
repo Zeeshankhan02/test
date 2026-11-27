@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { Clock3, Trophy } from "lucide-react";
-import { api, formatDate, type ApiCompetitionLeaderboards, type ApiQuiz } from "../../api";
+import {
+  api,
+  formatDate,
+  type ApiCompetitionLeaderboards,
+  type ApiQuiz,
+} from "../../api";
 import { useAuth } from "../../AuthContext";
 import { PageHead, Podium } from "../../shared/components/ui";
 
@@ -22,13 +27,13 @@ export function LeaderboardPage() {
         setQuizId(
           items.find((quiz) => quiz.status === "published")?._id ??
             items[0]?._id ??
-            "",
+            ""
         );
       })
       .catch((cause: unknown) => {
         if (current)
           setError(
-            cause instanceof Error ? cause.message : "Could not load quizzes.",
+            cause instanceof Error ? cause.message : "Could not load quizzes."
           );
       })
       .finally(() => {
@@ -56,7 +61,7 @@ export function LeaderboardPage() {
           setError(
             cause instanceof Error
               ? cause.message
-              : "Could not load leaderboards.",
+              : "Could not load leaderboards."
           );
       })
       .finally(() => {
@@ -72,8 +77,8 @@ export function LeaderboardPage() {
     round === "round1"
       ? "Round 1 (Quiz Competition)"
       : round === "round2"
-        ? "Round 2 (Debugging)"
-        : "Round 3 (Problem Statement)";
+      ? "Round 2 (Debugging)"
+      : "Round 3 (Problem Statement)";
   return (
     <>
       <PageHead
@@ -107,9 +112,9 @@ export function LeaderboardPage() {
         >
           {(
             [
-              ["round1", "Round 1"],
-              ["round2", "Round 2"],
-              ["final", "Round 3"],
+              ["round1", "Round 1 (Quiz Competition)"],
+              ["round2", "Round 2 (Debugging)"],
+              ["final", "Final Round (Problem Statement)"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -130,7 +135,11 @@ export function LeaderboardPage() {
             <span>
               {board.quiz.title} ·{" "}
               {roundBoard?.published
-                ? `Published ${roundBoard.publishedAt ? formatDate(roundBoard.publishedAt) : ""}`
+                ? `Published ${
+                    roundBoard.publishedAt
+                      ? formatDate(roundBoard.publishedAt)
+                      : ""
+                  }`
                 : "Not published yet"}
             </span>
           </div>
@@ -151,7 +160,15 @@ export function LeaderboardPage() {
           </p>
         )}
         {loading && (
-          <div className="skeleton-stack" role="status" aria-label="Loading leaderboard"><span /><span /><span /></div>
+          <div
+            className="skeleton-stack"
+            role="status"
+            aria-label="Loading leaderboard"
+          >
+            <span />
+            <span />
+            <span />
+          </div>
         )}
         {!loading && !quizzes.length && (
           <p className="leaderboard-pending">
@@ -176,7 +193,9 @@ export function LeaderboardPage() {
                   place={index === 0 ? 2 : index === 1 ? 1 : 3}
                   img={
                     row.avatar ||
-                    `https://i.pravatar.cc/100?u=${encodeURIComponent(row.userName)}`
+                    `https://i.pravatar.cc/100?u=${encodeURIComponent(
+                      row.userName
+                    )}`
                   }
                 />
               ))}
@@ -213,9 +232,7 @@ export function LeaderboardPage() {
                   )}
                 </b>
                 <span className="rank-time">
-                  {r.submittedAt
-                    ? formatDate(r.submittedAt)
-                    : "—"}
+                  {r.submittedAt ? formatDate(r.submittedAt) : "—"}
                 </span>
               </div>
             ))}

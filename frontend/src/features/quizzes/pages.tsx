@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, CircleHelp, Clock3, Sparkles } from "lucide-react";
-import { api, formatDateTime, type ApiCompetitionProgress, type ApiQuiz } from "../../api";
+import {
+  api,
+  formatDateTime,
+  type ApiCompetitionProgress,
+  type ApiQuiz,
+} from "../../api";
 import { Empty, PageHead } from "../../shared/components/ui";
 
 export function QuizzesPage({
@@ -51,7 +56,7 @@ export function QuizzesPage({
     if (!active?.eventStartsAt || eventStarted) return;
     const timeout = window.setTimeout(
       () => setNow(Date.now()),
-      Math.max(0, eventStartsAt - Date.now()) + 50,
+      Math.max(0, eventStartsAt - Date.now()) + 50
     );
     return () => window.clearTimeout(timeout);
   }, [active?._id, active?.eventStartsAt, eventStarted, eventStartsAt]);
@@ -78,11 +83,11 @@ export function QuizzesPage({
       : Infinity;
   const overallRemainingMs = remainingMs(play?.overallDeadline);
   const questionRemainingMs = remainingMs(
-    play?.questionDeadlines[questionIndex],
+    play?.questionDeadlines[questionIndex]
   );
   const playSeconds = Math.max(
     0,
-    Math.ceil(Math.min(overallRemainingMs, questionRemainingMs) / 1000),
+    Math.ceil(Math.min(overallRemainingMs, questionRemainingMs) / 1000)
   );
 
   useEffect(() => {
@@ -92,7 +97,7 @@ export function QuizzesPage({
     if (play.finalizedAt[index]) {
       if (index < play.quiz.questions.length - 1)
         setQuestionIndex((current) =>
-          current === index ? current + 1 : current,
+          current === index ? current + 1 : current
         );
       return;
     }
@@ -103,7 +108,7 @@ export function QuizzesPage({
       .then(() => api.saveAttemptAnswer(play.attemptId, index, null));
     answerSaveQueue.current = save.then(
       () => undefined,
-      () => undefined,
+      () => undefined
     );
     void save
       .then((result) => {
@@ -117,15 +122,15 @@ export function QuizzesPage({
                 ...current,
                 finalizedAt: current.finalizedAt.map((value, i) =>
                   i === index
-                    ? (result.finalizedAt ?? new Date().toISOString())
-                    : value,
+                    ? result.finalizedAt ?? new Date().toISOString()
+                    : value
                 ),
               }
-            : current,
+            : current
         );
         if (index < play.quiz.questions.length - 1)
           setQuestionIndex((current) =>
-            current === index ? current + 1 : current,
+            current === index ? current + 1 : current
           );
       })
       .catch((cause: unknown) => {
@@ -133,7 +138,7 @@ export function QuizzesPage({
         setError(
           cause instanceof Error
             ? cause.message
-            : "Could not save the timed answer.",
+            : "Could not save the timed answer."
         );
       });
   }, [
@@ -177,14 +182,14 @@ export function QuizzesPage({
         setQuestionIndex(
           Math.max(
             0,
-            snapshot.finalizedAt.findIndex((value) => !value),
-          ),
+            snapshot.finalizedAt.findIndex((value) => !value)
+          )
         );
       })
       .catch(() => {
         if (current)
           setError(
-            "Could not check your saved quiz attempt. Please refresh and try again.",
+            "Could not check your saved quiz attempt. Please refresh and try again."
           );
       });
     return () => {
@@ -219,14 +224,12 @@ export function QuizzesPage({
         setFinished({ scoreRevealed: false, score: null, total: null });
       }
       toast(
-        outcome.alreadyCompleted
-          ? "Quiz already submitted."
-          : "Quiz submitted!",
+        outcome.alreadyCompleted ? "Quiz already submitted." : "Quiz submitted!"
       );
     } catch (cause) {
       finalizedRef.current = false;
       setError(
-        cause instanceof Error ? cause.message : "Could not submit quiz.",
+        cause instanceof Error ? cause.message : "Could not submit quiz."
       );
     }
   };
@@ -244,10 +247,10 @@ export function QuizzesPage({
         ? {
             ...current,
             answers: current.answers.map((value, i) =>
-              i === index ? answer : value,
+              i === index ? answer : value
             ),
           }
-        : current,
+        : current
     );
     setError("");
     try {
@@ -256,12 +259,14 @@ export function QuizzesPage({
         .then(() => api.saveAttemptAnswer(play.attemptId, index, answer));
       answerSaveQueue.current = save.then(
         () => undefined,
-        () => undefined,
+        () => undefined
       );
       const res = await save;
       if (res.locked) {
         setError(
-          `That question was locked before your answer saved (${res.reason ?? "too late"}).`,
+          `That question was locked before your answer saved (${
+            res.reason ?? "too late"
+          }).`
         );
         void api
           .attemptState(play.attemptId)
@@ -270,7 +275,7 @@ export function QuizzesPage({
       }
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Could not save your answer.",
+        cause instanceof Error ? cause.message : "Could not save your answer."
       );
     }
   };
@@ -289,7 +294,7 @@ export function QuizzesPage({
         setFinished({ scoreRevealed: false, score: null, total: null });
         await loadResult(active._id);
         toast(
-          "You already submitted this quiz. Your attempt cannot be restarted.",
+          "You already submitted this quiz. Your attempt cannot be restarted."
         );
         return;
       }
@@ -299,7 +304,7 @@ export function QuizzesPage({
         toast("This quiz was ended early by the organizers.");
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : "Could not start quiz.",
+        cause instanceof Error ? cause.message : "Could not start quiz."
       );
     } finally {
       setBusy(false);
@@ -333,22 +338,42 @@ export function QuizzesPage({
               <span className="competition-round-number">01</span>
               <div className="competition-round-copy">
                 <div className="competition-round-title">
-                  <h3>Round 1</h3>
-                  <span className={`competition-round-status ${competitionProgress.round1Published ? "is-complete" : "is-pending"}`}>
-                    {competitionProgress.round1Published ? "Results published" : "Awaiting results"}
+                  <h3>Round 1 (Quiz Competition)</h3>
+                  <span
+                    className={`competition-round-status ${
+                      competitionProgress.round1Published
+                        ? "is-complete"
+                        : "is-pending"
+                    }`}
+                  >
+                    {competitionProgress.round1Published
+                      ? "Results published"
+                      : "Awaiting results"}
                   </span>
                 </div>
-                <p>{competitionProgress.round1Published
-                  ? `${competitionProgress.round1Score ?? "No submitted score"} points${competitionProgress.round1Rank ? ` · Rank ${competitionProgress.round1Rank}` : ""}`
-                  : competitionProgress.round1Started
-                    ? competitionProgress.round1Submitted ? "Attempt submitted; results are being finalized." : "Attempt in progress."
-                    : "You have not started this round."}</p>
+                <p>
+                  {competitionProgress.round1Published
+                    ? `${
+                        competitionProgress.round1Score ?? "No submitted score"
+                      } points${
+                        competitionProgress.round1Rank
+                          ? ` · Rank ${competitionProgress.round1Rank}`
+                          : ""
+                      }`
+                    : competitionProgress.round1Started
+                    ? competitionProgress.round1Submitted
+                      ? "Attempt submitted; results are being finalized."
+                      : "Attempt in progress."
+                    : "You have not started this round."}
+                </p>
                 {competitionProgress.round1Published && (
-                  <small>{competitionProgress.qualified === null
-                    ? "Qualification is being reviewed."
-                    : competitionProgress.qualified
+                  <small>
+                    {competitionProgress.qualified === null
+                      ? "Qualification is being reviewed."
+                      : competitionProgress.qualified
                       ? "Qualified for Round 2."
-                      : "Did not qualify for Round 2."}</small>
+                      : "Did not qualify for Round 2."}
+                  </small>
                 )}
               </div>
             </article>
@@ -356,28 +381,56 @@ export function QuizzesPage({
               <span className="competition-round-number">02</span>
               <div className="competition-round-copy">
                 <div className="competition-round-title">
-                  <h3>Round 2</h3>
-                  <span className={`competition-round-status ${competitionProgress.round2 ? "is-complete" : "is-pending"}`}>
-                    {competitionProgress.round2 ? "Results published" : competitionProgress.qualified === false ? "Not qualified" : "Awaiting results"}
+                  <h3>Round 2 (Debugging) </h3>
+                  <span
+                    className={`competition-round-status ${
+                      competitionProgress.round2 ? "is-complete" : "is-pending"
+                    }`}
+                  >
+                    {competitionProgress.round2
+                      ? "Results published"
+                      : competitionProgress.qualified === false
+                      ? "Not qualified"
+                      : "Awaiting results"}
                   </span>
                 </div>
-                <p>{competitionProgress.round2
-                  ? `Rank ${competitionProgress.round2.rank}${competitionProgress.round2.score != null ? ` · ${competitionProgress.round2.score} points` : ""}`
-                  : competitionProgress.qualified === false ? "Round 2 is open to Round 1 qualifiers." : "Your Round 2 result will appear here when published."}</p>
+                <p>
+                  {competitionProgress.round2
+                    ? `Rank ${competitionProgress.round2.rank}${
+                        competitionProgress.round2.score != null
+                          ? ` · ${competitionProgress.round2.score} points`
+                          : ""
+                      }`
+                    : competitionProgress.qualified === false
+                    ? "Round 2 is open to Round 1 qualifiers."
+                    : "Your Round 2 result will appear here when published."}
+                </p>
               </div>
             </article>
             <article className="competition-round">
               <span className="competition-round-number">03</span>
               <div className="competition-round-copy">
                 <div className="competition-round-title">
-                  <h3>Final round</h3>
-                  <span className={`competition-round-status ${competitionProgress.round3 ? "is-complete" : "is-pending"}`}>
-                    {competitionProgress.round3 ? "Results published" : "Awaiting results"}
+                  <h3>Final round (Problem Statement)</h3>
+                  <span
+                    className={`competition-round-status ${
+                      competitionProgress.round3 ? "is-complete" : "is-pending"
+                    }`}
+                  >
+                    {competitionProgress.round3
+                      ? "Results published"
+                      : "Awaiting results"}
                   </span>
                 </div>
-                <p>{competitionProgress.round3
-                  ? `Rank ${competitionProgress.round3.rank}${competitionProgress.round3.score != null ? ` · ${competitionProgress.round3.score} points` : ""}`
-                  : "Your final-round result will appear here when published."}</p>
+                <p>
+                  {competitionProgress.round3
+                    ? `Rank ${competitionProgress.round3.rank}${
+                        competitionProgress.round3.score != null
+                          ? ` · ${competitionProgress.round3.score} points`
+                          : ""
+                      }`
+                    : "Your final-round result will appear here when published."}
+                </p>
               </div>
             </article>
           </div>
@@ -415,7 +468,9 @@ export function QuizzesPage({
               </div>
               <span className="quiz-cover-note">
                 {play
-                  ? `QUESTION ${questionIndex + 1} / ${play.quiz.questions.length}`
+                  ? `QUESTION ${questionIndex + 1} / ${
+                      play.quiz.questions.length
+                    }`
                   : "READY TO PLAY"}
               </span>
             </div>
@@ -423,11 +478,12 @@ export function QuizzesPage({
           </div>
           <div className="quiz-content">
             <div className="quiz-meta">
-              <span>GENERAL KNOWLEDGE</span>
+              <span>TECHNICAL KNOWLEDGE</span>
               <span>·</span>
               <span>
                 <Clock3 size={13} />{" "}
                 {play?.quiz.durationSeconds ?? active?.durationSeconds ?? 0} SEC
+                PER QUES
               </span>
               <span>·</span>
               <span>
@@ -470,7 +526,9 @@ export function QuizzesPage({
                 <div className="progress-track">
                   <i
                     style={{
-                      width: `${((questionIndex + 1) / play.quiz.questions.length) * 100}%`,
+                      width: `${
+                        ((questionIndex + 1) / play.quiz.questions.length) * 100
+                      }%`,
                     }}
                   />
                 </div>
@@ -519,7 +577,7 @@ export function QuizzesPage({
                       onClick={() => {
                         setBusy(true);
                         void finalize(play.attemptId).finally(() =>
-                          setBusy(false),
+                          setBusy(false)
                         );
                       }}
                     >
@@ -538,20 +596,20 @@ export function QuizzesPage({
                 {busy
                   ? "Starting…"
                   : active?.status !== "published"
-                    ? "Quiz window closed"
-                    : active.eventStatus !== "published"
-                      ? "Event unavailable"
-                      : !Number.isFinite(eventStartsAt)
-                        ? "Event schedule unavailable"
-                        : !eventStarted
-                          ? "Available when event starts"
-                          : eventEnded
-                            ? "Event ended"
-                            : active.eventStatus !== "published"
-                              ? "Event unavailable"
-                              : !quizWindowOpen
-                                ? "Quiz window closed"
-                                : "Start the quiz"}{" "}
+                  ? "Quiz window closed"
+                  : active.eventStatus !== "published"
+                  ? "Event unavailable"
+                  : !Number.isFinite(eventStartsAt)
+                  ? "Event schedule unavailable"
+                  : !eventStarted
+                  ? "Available when event starts"
+                  : eventEnded
+                  ? "Event ended"
+                  : active.eventStatus !== "published"
+                  ? "Event unavailable"
+                  : !quizWindowOpen
+                  ? "Quiz window closed"
+                  : "Start the quiz"}{" "}
                 <ArrowRight size={16} />
               </button>
             )}
