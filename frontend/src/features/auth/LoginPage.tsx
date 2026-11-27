@@ -52,12 +52,12 @@ export function Login({
   return (
     <div className="login-page">
       <div className="login-side">
-        <div className="brand brand-light">
+        <Link to="/" className="brand brand-light">
           <span className="brand-mark">
             <Sparkles size={18} />
           </span>
           FestiQO
-        </div>
+        </Link>
         <div className="login-promo">
           <div className="eyebrow light-eyebrow">
             <i /> CAMPUS, IN MOTION
@@ -92,12 +92,12 @@ export function Login({
         <div className="login-theme-toggle">
           <ThemeToggle compact />
         </div>
-        <div className="mobile-brand brand">
+        <Link to="/" className="mobile-brand brand">
           <span className="brand-mark">
             <Sparkles size={18} />
           </span>
           FestiQO
-        </div>
+        </Link>
         <form
           className="login-form"
           onSubmit={(event) => {
