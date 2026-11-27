@@ -141,6 +141,26 @@ try {
       browserErrors.push(`API ${response.status()} ${response.url()}`);
     }
   });
+  const assertNoHorizontalOverflow = async (screen) => {
+    for (const [width, height] of [[320, 568], [375, 667], [768, 1024]]) {
+      await page.setViewportSize({ width, height });
+      const dimensions = await page.evaluate(() => {
+        const doc = globalThis.document;
+        return {
+          viewport: doc.documentElement.clientWidth,
+          document: Math.max(
+            doc.documentElement.scrollWidth,
+            doc.body.scrollWidth,
+          ),
+        };
+      });
+      assert.ok(
+        dimensions.document <= dimensions.viewport + 1,
+        `${screen} overflows horizontally at ${width}px: ${JSON.stringify(dimensions)}`,
+      );
+    }
+    await page.setViewportSize({ width: 1440, height: 1000 });
+  };
 
   let resumeInitialRefresh;
   const initialRefreshBlocked = new Promise((resolve) => {
@@ -177,12 +197,15 @@ try {
   );
   await page.getByRole("link", { name: "Explore events" }).first().click();
   await page.getByRole("heading", { name: eventTitle }).waitFor();
+  await assertNoHorizontalOverflow("Explore Events");
   await page.getByRole("link", { name: "View event" }).click();
+  await assertNoHorizontalOverflow("Event details");
   await page.getByRole("button", { name: "Register for free" }).click();
   await page.getByRole("button", { name: "Registration confirmed" }).waitFor();
   await page.getByRole("link", { name: "My tickets" }).first().click();
   await page.getByRole("heading", { name: eventTitle }).waitFor();
   await page.locator(".ticket-stub svg").waitFor();
+  await assertNoHorizontalOverflow("My Tickets");
 
   assert.equal(await Registration.countDocuments({ userId: registeredUser._id }), 1);
   assert.equal(await Ticket.countDocuments(), 1);
@@ -208,6 +231,7 @@ try {
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: /Continue as volunteer/i }).click();
   await page.getByText("Successful scans today").waitFor();
+  await assertNoHorizontalOverflow("Volunteer Dashboard");
 
   assert.deepEqual(browserErrors, []);
   console.log(

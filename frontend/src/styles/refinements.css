@@ -2440,6 +2440,45 @@ html[data-theme="dark"] .leaderboard-winner small {
   color: #c4b77e;
 }
 @media (max-width: 560px) {
+  .landing-event-content > div {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .landing-event-content > div span {
+    flex: 1 1 calc(50% - 7px);
+    min-width: 0;
+  }
+  .landing-event-content > div span:last-child {
+    overflow-wrap: anywhere;
+  }
+  .ticket-head {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ticket-head .category-tag {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .volunteer-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .volunteer-head {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .volunteer-row > span:nth-child(3),
+  .volunteer-head span:nth-child(3) {
+    display: none;
+  }
+  .volunteer-row > .volunteer-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+  .volunteer-email {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .participant-pagination {
     justify-content: center;
     padding: 10px;
