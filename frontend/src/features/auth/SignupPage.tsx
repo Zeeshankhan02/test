@@ -54,8 +54,8 @@ export function SignupPage({ user }: { user: User | null }) {
           setError(
             cause instanceof Error
               ? cause.message
-              : "Could not verify your email.",
-          ),
+              : "Could not verify your email."
+          )
         )
         .finally(() => setLoading(false));
       return;
@@ -82,8 +82,8 @@ export function SignupPage({ user }: { user: User | null }) {
         setError(
           cause instanceof Error
             ? cause.message
-            : "Could not create your account.",
-        ),
+            : "Could not create your account."
+        )
       )
       .finally(() => setLoading(false));
   };
@@ -162,7 +162,7 @@ export function SignupPage({ user }: { user: User | null }) {
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 readOnly={otpSent}
-                placeholder="you@college.edu"
+                placeholder="example@gmail.com"
               />
               {fieldErrors.email && (
                 <small className="auth-error">{fieldErrors.email}</small>
@@ -261,8 +261,8 @@ export function SignupPage({ user }: { user: User | null }) {
               {loading
                 ? "Please wait…"
                 : otpSent
-                  ? "Verify email and create account"
-                  : "Send verification code"}
+                ? "Verify email and create account"
+                : "Send verification code"}
               <ArrowRight size={17} />
             </button>
             {otpSent && (
@@ -281,8 +281,8 @@ export function SignupPage({ user }: { user: User | null }) {
                       setError(
                         cause instanceof Error
                           ? cause.message
-                          : "Could not resend the code.",
-                      ),
+                          : "Could not resend the code."
+                      )
                     )
                     .finally(() => setLoading(false));
                 }}

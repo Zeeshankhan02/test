@@ -179,7 +179,7 @@ export function Login({
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 readOnly={authMode === "verifyReset"}
-                placeholder="you@college.edu"
+                placeholder="example@gmail.com"
               />
             </label>
           }
