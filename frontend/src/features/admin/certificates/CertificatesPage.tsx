@@ -64,6 +64,7 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
   const [preview, setPreview] = useState(false);
   const [previewPublished, setPreviewPublished] = useState(false);
   const [publishConfirm, setPublishConfirm] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [winnerCompetitionId, setWinnerCompetitionId] = useState("");
   const [loading, setLoading] = useState(true);
   const festDates = useFestDates();
@@ -224,6 +225,8 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
       !row.revokedAt
   ).length;
   const publish = async () => {
+    if (publishing) return;
+    setPublishing(true);
     const existing = templates.find((item) => item.id === editingId);
     try {
       const competitionId =
@@ -296,6 +299,9 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
           : "Could not publish certificates.",
       ]);
       setPublishConfirm(false);
+    }
+    finally {
+      setPublishing(false);
     }
   };
   const update = <K extends keyof CertificateDraft>(
@@ -640,8 +646,10 @@ export function CertificatesPage({ toast }: { toast: Toast }) {
             >
               Cancel
             </button>
-            <button className="btn btn-dark" onClick={publish}>
-              {generatedForTemplate
+            <button className="btn btn-dark" disabled={publishing} onClick={publish}>
+              {publishing
+                ? "Processing…"
+                : generatedForTemplate
                 ? "Publish certificates"
                 : "Generate certificates"}
             </button>

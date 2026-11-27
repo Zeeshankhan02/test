@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   api,
   type ApiAdminQuiz,
@@ -8,7 +8,13 @@ import {
 import { Modal, PageHead } from "../../shared/components/ui";
 import { CompetitionDialog } from "./CompetitionDialog";
 
-export function QuizManager({ toast }: { toast: (s: string) => void }) {
+export function QuizManager({
+  toast,
+  refreshVersion,
+}: {
+  toast: (s: string) => void;
+  refreshVersion: number;
+}) {
   const [quizzes, setQuizzes] = useState<ApiAdminQuiz[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -21,7 +27,7 @@ export function QuizManager({ toast }: { toast: (s: string) => void }) {
     quiz: ApiAdminQuiz;
     state: ApiCompetition;
   } | null>(null);
-  const refresh = () => {
+  const refresh = useCallback(() => {
     setLoading(true);
     void api
       .adminQuizzes()
@@ -32,8 +38,8 @@ export function QuizManager({ toast }: { toast: (s: string) => void }) {
         ),
       )
       .finally(() => setLoading(false));
-  };
-  useEffect(refresh, []);
+  }, []);
+  useEffect(refresh, [refresh, refreshVersion]);
   const runAction = (
     quiz: ApiAdminQuiz,
     action: () => Promise<unknown>,

@@ -33,6 +33,7 @@ export function QuizBuilder({ toast }: { toast: (s: string) => void }) {
   >([]);
   const [preview, setPreview] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [quizRefreshVersion, setQuizRefreshVersion] = useState(0);
   useEffect(() => {
     void api
       .events({ limit: 100 })
@@ -349,7 +350,10 @@ export function QuizBuilder({ toast }: { toast: (s: string) => void }) {
                       })),
                     ],
                   })
-                  .then(() => toast("Quiz published"))
+                  .then(() => {
+                    toast("Quiz published");
+                    setQuizRefreshVersion((version) => version + 1);
+                  })
                   .catch((error: unknown) =>
                     toast(
                       error instanceof Error
@@ -389,7 +393,7 @@ export function QuizBuilder({ toast }: { toast: (s: string) => void }) {
           </div>
         </aside>
       </div>
-      <QuizManager toast={toast} />
+      <QuizManager toast={toast} refreshVersion={quizRefreshVersion} />
       {preview && (
         <Modal title="Quiz preview" close={() => setPreview(false)}>
           <h2>{title || "Untitled quiz"}</h2>

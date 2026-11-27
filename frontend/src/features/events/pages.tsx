@@ -215,6 +215,7 @@ export function EventDetail({ toast }: { toast: (s: string) => void }) {
         memberEmails
       );
       setRegistrationStatus("registered");
+      void api.event(event.id).then(setEvent).catch(() => {});
       toast(`You’re registered for ${event.title}. Your ticket is ready.`);
     } catch (cause) {
       if (cause instanceof ApiError && cause.code === "EVENT_FULL") {
